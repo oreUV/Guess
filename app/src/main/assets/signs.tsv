@@ -1,0 +1,75 @@
+US|interstate|state route|us highway|us route|rest area next right|speed limit mph
+US CA|speed limit|no passing zone|do not enter|one way|yield|no turn on red
+CA|maximum km h|trans canada|autoroute quebec|arret
+GB|dual carriageway|national speed limit|except for access|motorway services
+GB AU NZ IE|give way|no through road
+IE|geill sli|baile atha cliath|an lar
+NZ|state highway|aotearoa|waka kotahi
+AU|kangaroos|kangaroo crossing|queensland|new south wales|victoria road authority|western australia
+IS|vegagerdin|einbreid bru|malbik endar|reykjavik
+FO|torshavn|landsverk
+NO|sentrum|bomveg|bomstasjon|vegvesen
+SE|avfart|motorvag|enskild vag
+FI|keskusta|moottoritie|valtatie
+DK|frakorsel|motorvej
+NL BE|uitrit|afrit|uitgezonderd|eenrichtingsverkeer|doorgaand verkeer
+DE AT CH|ausfahrt|einfahrt|einbahnstrasse|umleitung|autobahn
+FR BE CH LU CA|sortie|sens unique|toutes directions|centre ville|peage
+FR|gendarmerie nationale|routes nationales
+ES|autovia|ayuntamiento|carretera nacional
+ES MX CO AR CL PE EC UY CR BO|salida|desvio|velocidad maxima|prohibido estacionar
+MX GT HN SV NI CR|alto
+MX|topes|carretera federal|cuota|mexico libre
+GT|guatemala|muniguate
+CR|costa rica|conavi
+DO|republica dominicana
+PR|puerto rico
+PA|republica de panama
+UY|uruguay|montevideo
+EC|ecuador|quito
+PY|paraguay|asuncion
+BR PT|saida|rotunda|sentido unico|atencao
+BR|rodovia|prefeitura|retorno|devagar|lombada
+AR BR UY PY CO PE EC CL BO|pare
+IT|uscita|autostrada|senso unico|centro citta
+PT|autoestrada|camara municipal
+PL|wyjazd|objazd|centrum miasta|ulica
+HU|kijarat|utca|kozpont
+CZ|vyjezd|dalnice
+SK|dialnica|vyjazd
+RO|iesire|drum national|primaria
+SI|izhod|avtocesta
+HR BA|izlaz|autocesta
+RS|autoput|beograd
+AL|rruga|tirane|shqiperi
+ME|crna gora|podgorica
+TR|cikis|giris|belediyesi|otoyol|yavas
+MT|triq|malta
+CY|lefkosia|lemesos
+EE|tallinn|kesklinn|maantee
+LV|iela|latvija
+LT|gatve|lietuva
+VN|duong|thanh pho|cam dung|loi ra|viet nam|quoc lo
+ID|kabupaten|kecamatan|dilarang parkir|jalan tol
+MY|lebuhraya|had laju|persimpangan
+MY ID BN|jalan|keluar|berhenti
+SG|expressway singapore|singapura
+PH|barangay|bawal|lungsod
+IN|national highways authority of india|gram panchayat|bharat
+NP|nepal|kathmandu
+LK|sri lanka|colombo
+ZA|suid afrika|kaapstad|afrit uitrit
+NA|namibia|windhoek
+KE|kenya|nairobi|barabara kuu
+UG|uganda|kampala
+TZ|tanzania|dar es salaam
+RW|rwanda|kigali
+SN|senegal|dakar
+AE|united arab emirates|dubai|abu dhabi
+JO|jordan highway|amman
+QA|qatar|doha
+OM|sultanate of oman|muscat
+MN|ulaanbaatar|mongolia
+KG|bishkek|kyrgyzstan
+KZ|kazakhstan|astana
+GE|georgia country|tbilisi

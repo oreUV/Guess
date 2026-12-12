@@ -9,6 +9,8 @@ final class Estimate {
         this.speech=speech;
     }
 
+    static Estimate cancelled() { return new Estimate("","",""); }
+
     static Estimate country(String name,float score) {
         if (score<.25f) return new Estimate("No clear location",
                 "Face a sign or try another view.", "");

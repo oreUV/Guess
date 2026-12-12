@@ -17,20 +17,23 @@ final class Vision implements AutoCloseable {
 
     private final OrtEnvironment env = OrtEnvironment.getEnvironment();
     private final List<OrtSession> models = new ArrayList<>();
-    private final OrtSession country, detector, reader;
+    private final OrtSession country, detector, reader, visual;
     private final List<String> labels, alphabet;
     private final Gazetteer places;
+    private final World world;
 
     Vision(Assets files) throws Exception {
         labels = lines(files,"labels.txt");
         alphabet = lines(files,"characters.txt");
         places = new Gazetteer(files);
+        world = new World(files,labels);
         try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
             options.setIntraOpNumThreads(2);
             options.setInterOpNumThreads(1);
             options.setCPUArenaAllocator(false);
             options.setMemoryPatternOptimization(false);
             country = load(files,"country.onnx",options);
+            visual = load(files,"visual.onnx",options);
             detector = load(files,"detector.onnx",options);
             reader = load(files,"latin.onnx",options);
         } catch (Exception | LinkageError error) {
@@ -71,7 +74,7 @@ final class Vision implements AutoCloseable {
 
     private float[] run(OrtSession session, Frame image, Box crop, int width, int height)
             throws OrtException {
-        float[] data=image.tensor(crop,width,height,session==country);
+        float[] data=image.tensor(crop,width,height,session==country,session==visual);
         String input=session.getInputNames().iterator().next();
         try (OnnxTensor tensor = OnnxTensor.createTensor(env,FloatBuffer.wrap(data),
                      new long[]{1,3,height,width});
@@ -85,10 +88,17 @@ final class Vision implements AutoCloseable {
 
     Estimate analyze(Frame frame,AtomicBoolean stopped) throws OrtException {
         float[] scores=run(country,frame,frame.street(),384,224);
-        int best=0;
-        for (int i=1;i<scores.length;i++) if (scores[i]>scores[best]) best=i;
-        List<String> signs=stopped.get() ? Collections.emptyList() : readSigns(frame,stopped);
-        return places.estimate(labels.get(best),scores[best],signs);
+        if (stopped.get()) return Estimate.cancelled();
+        float[] wide=run(visual,frame,frame.street(),224,224);
+        float[] center=run(visual,frame,frame.center(),224,224);
+        float[] similarities=world.similarity(wide,center);
+        if (stopped.get()) return Estimate.cancelled();
+        List<String> signs=readSigns(frame,stopped);
+        World.Guess guess=world.combine(scores,similarities,signs);
+        Estimate result=places.estimate(guess.country,guess.support,signs);
+        if (guess.reason==null || result.speech.isEmpty() || !result.title.endsWith(guess.country)) return result;
+        String body=result.title.equals(guess.country) ? "Clue · "+guess.reason : result.detail+"  ·  "+guess.reason;
+        return new Estimate(result.title,body,result.speech);
     }
 
     List<String> readSigns(Frame frame,AtomicBoolean stopped) throws OrtException {

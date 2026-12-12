@@ -1,4 +1,4 @@
-Waymark 2.0 • Offline edition
+Waymark 3.0 • Offline edition
 This distribution includes a noncommercial foundation model. For personal, noncommercial use.
 
 Country model
@@ -35,3 +35,15 @@ GeoNames geographical database. CC BY 4.0, see by.
 https://www.geonames.org/ • https://download.geonames.org/export/dump/
 cities15000.zip and countryInfo.txt reduced, normalized, deduplicated and sorted
 for an offline city lookup. No endorsement by the original authors is implied.
+
+Global visual clues
+TinyCLIP, Microsoft Corporation, MIT (see TinyCLIP-MIT.txt).
+https://huggingface.co/wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M
+https://github.com/microsoft/Cream/tree/main/TinyCLIP
+ONNX conversion by onnx-community, revision 737108a175dc6c043d9e64cf738baa91a272f7cb.
+https://huggingface.co/onnx-community/TinyCLIP-ViT-40M-32-Text-19M-LAION400M-ONNX
+SHA-256 of model_quantized.onnx is
+5e9390262b0eb80caec3eb878acc8b77e116570a2d3b8ea4a59d13029d6f3329.
+Waymark extracts the visual subgraph and computes local text vectors for country
+names, wildlife, road and landscape descriptions. No text model download is needed.
+World table adapted from GeoNames countryInfo.txt. Location rules are approximate.

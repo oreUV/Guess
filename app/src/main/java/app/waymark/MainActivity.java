@@ -88,8 +88,8 @@ public final class MainActivity extends Activity {
         divider();
         LinearLayout engine = settingRow();
         LinearLayout labels = column();
-        labels.addView(text("On-device recognition",16,TEXT,true));
-        add(labels,text("55 countries + sign reading",13,MUTED,false),2);
+        labels.addView(text("World coverage",16,TEXT,true));
+        add(labels,text("237 countries and territories",13,MUTED,false),2);
         engine.addView(labels,new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
         engine.addView(text("Offline",13,MINT,true));
 
@@ -106,7 +106,7 @@ public final class MainActivity extends Activity {
             else startGuide();
         });
         add(body,primary,19);
-        TextView note = text("Free to use. Scans stay on this phone. For best results, face a sign and hold still.",13,MUTED,false);
+        TextView note = text("Free, on-device scans. For better guesses, center a road sign or a distinctive feature and hold still.",13,MUTED,false);
         note.setGravity(Gravity.CENTER);
         note.setPadding(dp(6),0,dp(6),0);
         add(body,note,12);
@@ -190,7 +190,7 @@ public final class MainActivity extends Activity {
         status.setBackground(round(live ? 0xff18483f : PANEL,22));
         heading.setText(live ? GuideService.title : "Screen guide");
         detail.setText(live ? GuideService.detail :
-                "Hear a country guess and check the silent notification. Clear signs can add a city or landmark.");
+                "Listen for the country and check the notification for clues from signs, wildlife and terrain.");
         primary.setText(live ? "Stop sharing" : "Start sharing");
         primary.setBackground(new RippleDrawable(ColorStateList.valueOf(0x26091c21),
                 round(live ? PEACH : MINT,18),null));

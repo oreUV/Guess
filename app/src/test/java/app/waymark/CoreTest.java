@@ -47,9 +47,27 @@ public class CoreTest {
     }
 
     private static Gazetteer places;
+    private static World world;
+    private static java.util.List<String> countries,features,labels;
+    private static float[] similarity() { return new float[countries.size()+features.size()]; }
+    private static int feature(String name) {
+        for (int i=0;i<features.size();i++) if (features.get(i).contains("|"+name+"|")) return countries.size()+i;
+        throw new AssertionError(name);
+    }
+    private static float[] local(String country) {
+        float[] scores=new float[labels.size()];
+        scores[labels.indexOf(country)]=.96f;
+        return scores;
+    }
+
     @BeforeClass public static void data() throws Exception {
         File assets = new File("src/main/assets");
-        places = new Gazetteer(name -> new FileInputStream(new File(assets,name)));
+        Vision.Assets files=name -> new FileInputStream(new File(assets,name));
+        countries=Vision.lines(files,"world.tsv");
+        features=Vision.lines(files,"visual-clues.tsv");
+        labels=Vision.lines(files,"labels.txt");
+        world=new World(files,labels);
+        places=new Gazetteer(files);
     }
 
     @Test public void signsResolveCities() {
@@ -84,5 +102,57 @@ public class CoreTest {
         Estimate e = places.estimate("France",.6f,Collections.singletonList("Grenoble"));
         assertEquals("Grenoble, France",e.title);
         assertFalse(e.detail.contains("landmark"));
+    }
+
+    @Test public void distinctDomainsCanAddCountries() {
+        assertEquals(237,countries.size());
+        assertEquals("Iceland",world.combine(local("Norway"),similarity(),
+                Collections.singletonList("www.vegagerdin.is")).country);
+        assertEquals("Vietnam",world.combine(local("Thailand"),similarity(),
+                Collections.singletonList("vietnamtourism.gov.vn")).country);
+        assertEquals("France",world.combine(local("France"),similarity(),
+                Collections.singletonList("example.com")).country);
+    }
+
+    @Test public void internationalDiallingCode() {
+        assertEquals("Namibia",world.combine(local("South Africa"),similarity(),
+                Collections.singletonList("+264 61 123456")).country);
+        assertEquals("Canada",world.combine(local("Canada"),similarity(),
+                Collections.singletonList("+1 604 555 0100")).country);
+    }
+
+    @Test public void routeAndLanguageRules() {
+        assertEquals("United States",world.combine(local("Canada"),similarity(),
+                Collections.singletonList("I-95 NORTH")).country);
+        assertEquals("Brazil",world.combine(local("Argentina"),similarity(),
+                Collections.singletonList("BR-101")).country);
+        assertEquals("Slovenia",world.combine(local("Croatia"),similarity(),
+                Collections.singletonList("IZHOD")).country);
+        assertEquals("Portugal",world.combine(local("Portugal"),similarity(),
+                Collections.singletonList("sAÍDa")).country);
+    }
+
+    @Test public void sceneSupportsCountryOutsideClassifier() {
+        float[] sim=similarity();
+        for (int i=0;i<countries.size();i++) if (countries.get(i).startsWith("IS\t")) sim[i]=.35f;
+        sim[feature("Icelandic lava fields")]=.33f;
+        World.Guess g=world.combine(local("Norway"),sim,Collections.emptyList());
+        assertEquals("Iceland",g.country);
+        assertEquals("Icelandic lava fields",g.reason);
+    }
+
+    @Test public void weakAnimalMatchIsIgnored() {
+        float[] sim=similarity();
+        sim[feature("kangaroo")]=.301f;
+        sim[feature("street")]=.30f;
+        assertEquals("France",world.combine(local("France"),sim,Collections.emptyList()).country);
+        sim[feature("kangaroo")]=.36f;
+        assertEquals("Australia",world.combine(local("France"),sim,Collections.emptyList()).country);
+    }
+
+    @Test public void trafficSignDoesNotPickArbitraryCountry() {
+        float[] sim=similarity();
+        sim[feature("yellow diamond sign")]=.35f;
+        assertEquals("Australia",world.combine(local("Australia"),sim,Collections.emptyList()).country);
     }
 }

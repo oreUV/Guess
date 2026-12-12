@@ -58,7 +58,7 @@ final class Gazetteer {
         cities.computeIfAbsent(normal(label),k->new ArrayList<>()).add(c);
     }
 
-    private static String normal(String text) {
+    static String normal(String text) {
         String plain=Normalizer.normalize(text,Normalizer.Form.NFD).toLowerCase(Locale.ROOT);
         return GAPS.matcher(MARKS.matcher(plain).replaceAll("")).replaceAll(" ").trim();
     }

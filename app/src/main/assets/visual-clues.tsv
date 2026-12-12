@@ -1,0 +1,65 @@
+neutral|street|a street view of an ordinary road
+neutral|highway|a highway with cars and road markings
+neutral|buildings|a street lined with buildings and parked cars
+neutral|country road|a quiet country road and fields
+neutral|trees|a road through trees
+neutral|countryside|a scenic view of the countryside
+neutral|city|a busy urban street
+neutral|ordinary sign|a road sign beside a street
+neutral|car|a car or truck driving along the road
+neutral|map|a map on a screen
+neutral|cattle|cows grazing in a field
+neutral|horses|horses beside a road
+neutral|sheep|a flock of sheep
+neutral|dog|a dog in the street
+neutral|birds|birds in the sky
+animal|kangaroo|a wild kangaroo|AU
+animal|koala|a koala in a tree|AU
+animal|emu|an emu bird in the wild|AU
+animal|wombat|a wombat|AU
+animal|zebra|a zebra in the wild|KE TZ BW ZA NA ZW ZM UG SZ
+animal|giraffe|a giraffe in the wild|KE TZ ZA BW NA ZM UG ZW
+animal|African elephant|an African elephant on the savanna|BW KE TZ ZA ZM ZW UG NA
+animal|Asian elephant|an Asian elephant on a tropical road|LK TH IN NP KH LA MM
+animal|ostrich|an ostrich in the wild|ZA BW NA KE TZ
+animal|springbok|a springbok antelope|NA ZA BW
+animal|llama or alpaca|a llama or alpaca in the Andes|PE BO CL AR EC
+animal|guanaco|a wild guanaco|AR CL PE BO
+animal|American bison|an American bison in a field|US CA
+animal|moose|a wild moose|CA US SE FI NO RU
+animal|reindeer|a reindeer herd|NO FI SE RU IS
+animal|puffin|an Atlantic puffin on a cliff|IS FO GB NO IE CA
+animal|lemur|a ring tailed lemur|MG
+animal|capybara|a wild capybara|BR AR UY PY CO VE BO
+animal|sloth|a sloth hanging from a tree|CR PA BR CO
+animal|orangutan|an orangutan in the rainforest|ID MY
+animal|yak|a yak in the mountains|MN NP BT CN IN
+animal|water buffalo|a water buffalo in a rice paddy|PH VN TH ID KH IN BD LK LA
+animal|Bactrian camel|a two humped Bactrian camel|MN KZ CN
+animal|dromedary|a one humped camel in the desert|AE JO SA OM QA EG MA TN
+animal|raccoon|a raccoon beside a road|US CA
+animal|macaw|a colorful macaw parrot|BR CR PA BO PE
+road|kangaroo crossing sign|a yellow diamond kangaroo warning road sign|AU
+road|moose crossing sign|a road sign warning of a moose crossing|CA SE FI NO US
+road|US route shield|an American red white and blue interstate highway shield sign|US
+road|speed limit board|a rectangular white speed limit sign with black lettering|US CA
+road|yellow diamond sign|a yellow diamond shaped traffic warning sign|US CA AU NZ BR MX CO CL AR PE UY EC ZA
+road|red warning triangle|a red border white triangular warning road sign|GB FR IT DE PL CZ AT CH NL HU TR HR BE SK PT ES RO BG
+road|blue direction sign|a blue motorway direction sign with white text|GB DE FR CH CZ SE GR NL HR PL FI
+road|green freeway sign|a green freeway exit sign with white lettering|US CA AU NZ IT JP TW CN MX BR
+road|yellow center lines|double solid yellow center lines on asphalt|US CA MX CO BR AR CL PE NO KR
+road|yellow edge lines|a paved highway with yellow outer shoulder lines|ZA BW NA IL LS SZ
+landscape|Icelandic lava fields|a road across mossy black volcanic lava fields|IS
+landscape|fjord|a steep sided mountain fjord|NO NZ IS CL
+landscape|Andean highlands|a high altitude road on the dry Andean altiplano|PE BO CL AR
+landscape|outback scrub|a red dirt road with eucalyptus trees in the outback|AU
+landscape|savanna|dry savanna grassland and flat topped acacia trees|KE TZ NA BW ZA ZW UG
+landscape|saguaro cactus|giant saguaro cacti in the desert|US MX
+landscape|baobab trees|giant baobab trees lining a road|MG SN BW TZ ZA
+landscape|rice terraces|lush green terraced rice fields|PH VN ID CN TH JP NP
+landscape|tea fields|rolling green tea plantations|LK IN KE TW JP
+landscape|oil palms|rows of oil palm trees on a tropical plantation|MY ID TH CO
+landscape|boreal forest|a boreal forest of birch and spruce|FI SE NO CA RU EE LV
+landscape|red sand dunes|large orange red sand dunes and desert|NA AE OM MA SA
+landscape|steppe|treeless steppe with traditional yurts|MN KG KZ
+landscape|tropical coastline|a tropical beach lined with coconut palms|PH ID TH LK MY BR DO PR FJ

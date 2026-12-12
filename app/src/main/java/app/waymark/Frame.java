@@ -27,11 +27,20 @@ final class Frame {
         return new Box(0,top,width,top+h);
     }
 
+    Box center() {
+        int side=Math.min(width,height);
+        int top=(height-side)/2, left=(width-side)/2;
+        return new Box(left,top,left+side,top+side);
+    }
+
+    private static final float[] CLIP_MEAN = {.48145466f,.4578275f,.40821073f};
+    private static final float[] CLIP_SD = {.26862954f,.26130258f,.27577711f};
     private static final float[] MEAN = {.485f,.456f,.406f};
     private static final float[] SD = {.229f,.224f,.225f};
 
     /** Bilinear resampling with a widened triangle filter for downsampling. */
-    float[] tensor(Box area,int w,int h,boolean country) {
+    float[] tensor(Box area,int w,int h,boolean country,boolean clip) {
+        float[] mean=clip?CLIP_MEAN:MEAN,sd=clip?CLIP_SD:SD;
         float[] result = new float[3*w*h];
         float sx = area.width()/(float)w, sy = area.height()/(float)h;
         float rx = Math.max(sx,1f), ry = Math.max(sy,1f);
@@ -57,10 +66,10 @@ final class Frame {
                 }
                 int k=y*w+x;
                 float scale=1f/(255f*sum);
-                if (country) {
-                    result[k]=(red*scale-MEAN[0])/SD[0];
-                    result[k+w*h]=(green*scale-MEAN[1])/SD[1];
-                    result[k+2*w*h]=(blue*scale-MEAN[2])/SD[2];
+                if (country || clip) {
+                    result[k]=(red*scale-mean[0])/sd[0];
+                    result[k+w*h]=(green*scale-mean[1])/sd[1];
+                    result[k+2*w*h]=(blue*scale-mean[2])/sd[2];
                 } else {
                     result[k]=2*blue*scale-1;
                     result[k+w*h]=2*green*scale-1;
