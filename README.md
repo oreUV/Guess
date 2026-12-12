@@ -1,24 +1,24 @@
-# Waymark 5.0 • Free offline Android screen guide
+# Waymark 5.1 • Free offline Android screen guide
 
 Android 10 or newer. No account, subscription, API key or model download. The APK contains the models, city data and Android inference libraries. Waymark does not request internet, GPS or microphone permission. GeoGuessr still needs its own connection.
 
-[Download for ARM64 Android phones](https://github.com/oreUV/Guess/raw/refs/heads/main/downloads/Waymark-5-arm64-v8a.apk) · [32-bit ARM download](https://github.com/oreUV/Guess/raw/refs/heads/main/downloads/Waymark-5-armeabi-v7a.apk) · [Preview](preview.png)
+[Download for ARM64 Android phones](https://github.com/oreUV/Guess/raw/refs/heads/main/downloads/Waymark-5.1-arm64-v8a.apk) · [32-bit ARM download](https://github.com/oreUV/Guess/raw/refs/heads/main/downloads/Waymark-5.1-armeabi-v7a.apk) · [Preview](preview.png)
 
 Choose ARM64 for most recent phones. The two signed builds have identical code and model data. They differ in their native Android libraries. The build script can produce a universal APK that includes x86 and x86_64 too.
 
 | APK | SHA-256 |
 |---|---|
-| ARM64 | `b278b28fe7c57d08fc42e94f184c0fb5b0d8a7483b741a85dfc879cbd88060ee` |
-| ARM32 | `85181860fec6348bd3f03fade22a8a5c041fb222f51a641f5cc2d5daa94e1cca` |
-| Universal | `e19370f437519b411b6712ded24e3b7bb06ebd7e316635c7f5ebf03de28462ca` |
+| ARM64 | `df90ecbf758dd5d849b107253066a5b72eed4b34781a989800f5f5e222486a89` |
+| ARM32 | `6ab540f673e9fb4e6438877b934da1b0c710697751259ecb5dc614cfe4ecc094` |
+| Universal | `c136a91d5bab79efaf157de2411495178251d81cdd20b616cd72b0f819d5fe4b` |
 
 ## Use
 
-1. Install the downloaded APK. It uses the original Waymark package and signing certificate, so Android can install it over the earlier 1.0 through 4.0 APK. Waymark clears any old API key from its preferences on launch.
-2. Open a GeoGuessr round. In Waymark, leave **Spoken guesses** on and turn up media volume. **Strong matches only** is on by default. Tentative country guesses remain visible. Turn this setting off to hear tentative guesses too. Very weak guesses stay silent. Install an offline English voice in Android's text-to-speech settings if needed. Android's chosen speech service handles spoken text under its own settings.
+1. Install the downloaded APK. It uses the original Waymark package and signing certificate, so Android can install it over the earlier 1.0 through 5.0 APK. Waymark clears any old API key from its preferences on launch.
+2. Open a GeoGuessr round. In Waymark, enable **Spoken guesses** and **Automatic scans**, leave **Strong matches only** off and turn up media volume. Version 5.1 includes tentative guesses by default. If you explicitly enabled the filter earlier, switch it off for regular announcements. Install an offline English voice in Android's text-to-speech settings if needed. Android's chosen speech service handles spoken text under its own settings.
 3. Tap **Start sharing**, allow notifications and approve Android screen capture. Share only GeoGuessr where offered. Full-screen sharing can include other apps, so stop before switching away. Protected windows may appear blank.
-4. Return to the panorama. Landscape orientation works best. Hold a wide view steady. Models start loading as soon as sharing begins. The first automatic capture can start after 2.5 seconds. It takes a changed view and about one second of stillness to trigger a scan. Automatic scans start at least five seconds apart. Blank and repeated views are skipped.
-5. Expand the silent notification for the latest estimate, **Scan** and **Stop**. To read a sign, center it, zoom until the letters are clear and tap **Scan**. Close the shade immediately. Capture starts about two seconds after the tap to give you time to get back to the game. Manual scans bypass the automatic interval. For manual-only use, turn off automatic scans before sharing.
+4. Return to the panorama. Landscape orientation works best. The first nonblank frame starts a scan immediately. Speech starts as soon as the result and Android voice are ready. Automatic scans repeat every 10 seconds, even when the view stays the same or moves. Blank or hidden screens and recognized round summaries can leave a gap.
+5. Expand the silent notification for the latest estimate, **Scan** and **Stop**. To read a sign, center it, zoom until the letters are clear and tap **Scan**. Close the shade immediately. Capture starts about two seconds after the tap to give you time to get back to the game. Manual scans bypass and restart the 10-second timer. For manual-only use, turn off automatic scans before sharing.
 6. To improve an estimate in the same round, tap **Add view** in the notification **before** turning. Close the shade and turn to a different direction, then hold still for a second. The app waits up to about 14 seconds for the angle to change and settle. You can combine up to four angles. The button expires 45 seconds after each result. Both **Scan** and a new automatic scan begin a fresh estimate.
 7. Tap **Stop** when finished. Turning the screen off also ends sharing. Waymark processes frames in memory. Android may retain results in notification history.
 
@@ -37,17 +37,19 @@ The [DINOv3 ConvNeXt-Small country classifier](https://huggingface.co/Simon-Kotc
 
 ## Timing
 
+Automatic speech is spaced 10 seconds apart. A slow scan or speech engine can delay playback. Only the newest pending guess is kept. **Stop** cancels queued speech. **Add view** pauses the regular timer while waiting for a different, steady angle.
+
 The seconds in the notification measure time from submitting the captured frame to preparing the result, including any remaining model loading. The time excludes waiting for a stable scene, the manual countdown, notification rendering and speech playback. Phone speed, heat and sign density all affect it.
 
-A cloud CPU test using the APK’s model files took 1.30 seconds to load and 1.38 seconds to process the first frame. The next 23 frames had a median of 0.86 seconds and a 90th percentile of 1.21 seconds. These measurements cover inference and lookup on 1536 × 662 images, using two CPU threads. Actual Android performance depends on the phone.
+A version 5.0 cloud CPU test using the same model files took 1.30 seconds to load and 1.38 seconds to process the first frame. The next 23 frames had a median of 0.86 seconds and a 90th percentile of 1.21 seconds. These measurements cover inference and lookup on 1536 × 662 images, using two CPU threads. Actual Android performance depends on the phone.
 
 ## Checks
 
-The desktop test measures the first country in the final result after sign reading, visual clues and place lookup. Missing and wrong countries count as misses. The strong subset measures which estimates qualify for speech with both switches on. Neither measure tests Android capture or voice playback on a physical phone.
+Version 5.1 changes scheduling and speech filtering. The recognition models and the following version 5.0 scores are unchanged. The desktop test measures the first country in the final result after sign reading, visual clues and place lookup. Missing and wrong countries count as misses. The strong subset measures which estimates qualify for speech with both switches on. Neither measure tests Android capture or voice playback on a physical phone.
 
 ### Single-view country accuracy
 
-The [GeoGuessr test split](https://huggingface.co/datasets/marcelomoreno26/geoguessr) sample contained 400 distinct images across 45 countries. The default speech setting qualified 281 guesses and kept 119 silent. All written guesses count toward overall accuracy.
+The [GeoGuessr test split](https://huggingface.co/datasets/marcelomoreno26/geoguessr) sample contained 400 distinct images across 45 countries. The optional **Strong matches only** filter qualified 281 guesses and kept 119 silent. All written guesses count toward overall accuracy.
 
 | Measure | Correct | Accuracy |
 |---|---:|---:|
@@ -61,7 +63,7 @@ The sample is unevenly distributed and comes from the test split associated with
 
 On 50 separate [World StreetView 500k](https://huggingface.co/datasets/josefbednar/world-streetview-500k) locations across 22 countries, the first angle was substantially harder. This is a small sample. The same 50 locations were used in all four rows.
 
-| Angles combined | Correct overall | Correct among strong results | Share qualifying for speech |
+| Angles combined | Correct overall | Correct among strong results | Share with strong matches |
 |---|---|---|---|
 | 1 | 22/50 (44%) | 14/29 (48.3%) | 58% |
 | 2 | 23/50 (46%) | 14/17 (82.4%) | 34% |

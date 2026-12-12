@@ -86,7 +86,7 @@ public final class MainActivity extends Activity {
         divider();
         toggle("Strong matches only", "Keep tentative guesses silent", "strong");
         divider();
-        toggle("Automatic scans", "New views, 5 seconds apart", "auto");
+        toggle("Automatic scans", "Every 10 seconds, even if still", "auto");
         divider();
         LinearLayout engine = settingRow();
         LinearLayout labels = column();
@@ -170,7 +170,7 @@ public final class MainActivity extends Activity {
         line.addView(labels,new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
         Switch control = new Switch(this);
         control.setContentDescription(title);
-        control.setChecked(prefs.getBoolean(setting,true));
+        control.setChecked(prefs.getBoolean(setting,!"strong".equals(setting)));
         control.setOnCheckedChangeListener((v,checked) -> prefs.edit().putBoolean(setting,checked).apply());
         line.addView(control);
         line.setOnClickListener(v -> control.toggle());
@@ -192,7 +192,7 @@ public final class MainActivity extends Activity {
         status.setBackground(round(live ? 0xff18483f : PANEL,22));
         heading.setText(live ? GuideService.title : "Screen guide");
         detail.setText(live ? GuideService.detail :
-                "Tap Add view in the notification, then turn and hold still. Combine up to four angles in one round.");
+                "Get a guess every 10 seconds in automatic mode. Tap Add view before turning to combine angles.");
         primary.setText(live ? "Stop sharing" : "Start sharing");
         primary.setBackground(new RippleDrawable(ColorStateList.valueOf(0x26091c21),
                 round(live ? PEACH : MINT,18),null));
@@ -229,7 +229,7 @@ public final class MainActivity extends Activity {
             return;
         }
         String mode = prefs.getBoolean("auto",true)
-                ? "New, steady views are scanned automatically, at most once every 5 seconds."
+                ? "Scanning starts when the game is visible and repeats every 10 seconds, even on the same view."
                 : "Use Scan or Add view in the notification to capture a frame.";
         new AlertDialog.Builder(this).setTitle("Share the game screen")
                 .setMessage(mode + " Recognition runs on your phone. No images are uploaded.\n\n"

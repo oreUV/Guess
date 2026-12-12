@@ -42,7 +42,7 @@ public final class GuideService extends Service implements Capture.Listener {
     private Capture capture;
     private TextToSpeech voice;
     private boolean voiceReady, voiceFailed;
-    private String pendingSpeech;
+    private final SpeechTimer speech=new SpeechTimer(main,this::speak);
     private boolean receiverRegistered;
     private final BroadcastReceiver screenOff = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) { stopped(); }
@@ -65,8 +65,10 @@ public final class GuideService extends Service implements Capture.Listener {
         if (STOP.equals(action)) {
             stopped();
         } else if (SCAN.equals(action) && capture != null) {
+            speech.cancel();
             worker.post(capture::request);
         } else if (ADD.equals(action) && capture != null) {
+            speech.cancel();
             if (canAddUntil>SystemClock.elapsedRealtime()) worker.post(capture::compare);
             else worker.post(capture::request);
         } else if (START.equals(action) && capture == null) {
@@ -84,7 +86,7 @@ public final class GuideService extends Service implements Capture.Listener {
                 SharedPreferences prefs = getSharedPreferences("guide",MODE_PRIVATE);
                 capture = new Capture(projection,worker,this,getResources().getDisplayMetrics().densityDpi,
                         prefs.getBoolean("auto",true));
-                strongOnly=prefs.getBoolean("strong",true);
+                strongOnly=prefs.getBoolean("strong",false);
                 if (prefs.getBoolean("voice",true)) initVoice();
                 registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
                 receiverRegistered = true;
@@ -143,18 +145,16 @@ public final class GuideService extends Service implements Capture.Listener {
                 voice.setAudioAttributes(new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_MEDIA)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
-                if (pendingSpeech != null) speak(pendingSpeech);
+                speech.ready();
             } else {
                 status(title,detail);
             }
-            pendingSpeech = null;
         }));
     }
 
     private void speak(String message) {
-        if (voice == null || message.isEmpty() || voiceFailed) return;
-        if (!voiceReady) pendingSpeech = message;
-        else if (voice.speak(message, TextToSpeech.QUEUE_FLUSH, null, "place") == TextToSpeech.ERROR)
+        if (ending.get() || voice == null || message.isEmpty() || voiceFailed) return;
+        if (voice.speak(message, TextToSpeech.QUEUE_FLUSH, null, "place") == TextToSpeech.ERROR)
             voiceFailed = true;
     }
 
@@ -204,7 +204,7 @@ public final class GuideService extends Service implements Capture.Listener {
         });
     }
 
-    @Override public void submit(Frame frame,boolean add) {
+    @Override public void submit(Frame frame,boolean add,boolean automaticScan) {
         if (ending.get()) return;
         long started=SystemClock.elapsedRealtime();
         status("Reading the scene", "Checking the view and signs on this phone…");
@@ -216,7 +216,7 @@ public final class GuideService extends Service implements Capture.Listener {
                 int views=round.size();
                 main.post(() -> {
                     if (ending.get()) return;
-                    speak(result.announcement(strongOnly));
+                    if (voice!=null && !voiceFailed) speech.offer(result.announcement(strongOnly),automaticScan);
                     double seconds=(SystemClock.elapsedRealtime()-started)/1000d;
                     String count=views>1 ? views+" views  ·  " : "";
                     display(result.title,count+result.detail+String.format(Locale.US,"  ·  %.1f s",seconds),
@@ -236,6 +236,7 @@ public final class GuideService extends Service implements Capture.Listener {
 
     @Override public void onDestroy() {
         ending.set(true);
+        speech.cancel();
         main.removeCallbacks(expire);
         if (receiverRegistered) unregisterReceiver(screenOff);
         if (voice != null) {

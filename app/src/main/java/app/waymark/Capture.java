@@ -17,7 +17,7 @@ import java.nio.IntBuffer;
 final class Capture extends MediaProjection.Callback {
     interface Listener {
         void status(String title, String body);
-        void submit(Frame scene,boolean add);
+        void submit(Frame scene,boolean add,boolean automaticScan);
         void stopped();
     }
 
@@ -30,7 +30,7 @@ final class Capture extends MediaProjection.Callback {
     private ImageReader reader;
     private Bitmap current;
     private boolean visible = true, busy, closed, automatic;
-    private long manualAt, startAt, compareAt;
+    private long manualAt, compareAt;
 
     Capture(MediaProjection projection, Handler handler, Listener listener, int dpi, boolean auto) {
         this.projection = projection;
@@ -43,7 +43,6 @@ final class Capture extends MediaProjection.Callback {
     void begin(int w, int h) {
         projection.registerCallback(this, handler);
         resize(w, h);
-        startAt = now() + 2500;
         handler.post(this::poll);
     }
 
@@ -80,13 +79,11 @@ final class Capture extends MediaProjection.Callback {
         if (closed || showing == visible) return;
         visible = showing;
         clearFrame();
-        // Opening the shade can conceal the shared window. Keep its last result readable.
-        if (showing) startAt = Math.max(startAt, now() + 1200);
     }
 
     void waiting() {
-        listener.status(automatic ? "Watching for a new view" : "Manual scans",
-                automatic ? "Hold the panorama still for a moment." : "Tap Scan and return to the panorama.");
+        listener.status(automatic ? "Waiting for the game" : "Manual scans",
+                automatic ? "The first view is scanned immediately, then every 10 seconds." : "Tap Scan and return to the panorama.");
     }
 
     void request() {
@@ -118,14 +115,14 @@ final class Capture extends MediaProjection.Callback {
                 }
             }
             boolean manual = manualAt != 0 && time >= manualAt;
-            boolean auto = automatic && manualAt == 0 && compareAt == 0 && time >= startAt;
+            boolean auto = automatic && manualAt == 0 && compareAt == 0;
             boolean add = compareAt != 0 && time >= compareAt && gate.changedAndStill(time);
             if (!busy && current != null && (add || ((auto || manual) && gate.ready(time,manual)))) {
                 busy = true;
                 compareAt = 0;
                 gate.submitted(time);
                 manualAt = 0;
-                listener.submit(new Frame(packed.clone(),current.getWidth(),current.getHeight()),add);
+                listener.submit(new Frame(packed.clone(),current.getWidth(),current.getHeight()),add,auto);
             } else if (compareAt!=0 && time>compareAt+12000) {
                 compareAt=0;
                 listener.status("No new angle","Tap Scan to start a fresh estimate.");
@@ -137,7 +134,7 @@ final class Capture extends MediaProjection.Callback {
             listener.stopped();
             return;
         }
-        handler.postDelayed(this::poll, 350);
+        handler.postDelayed(this::poll, automatic ? gate.pollDelay(now()) : 350L);
     }
 
     private void copy(Image image) {

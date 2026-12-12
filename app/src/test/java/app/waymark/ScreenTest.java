@@ -132,4 +132,49 @@ public class ScreenTest {
         assertEquals(2,shadowOf(manager).getAllNotifications().get(0).actions.length);
         service.onDestroy();
     }
+
+    @Test public void timerSpeaksFirstGuessNowAndThenAtTenSeconds() {
+        java.util.List<String> calls=new java.util.ArrayList<>();
+        SpeechTimer timer=new SpeechTimer(new android.os.Handler(Looper.getMainLooper()),calls::add);
+        timer.ready();
+        timer.offer("Italy",true);
+        assertEquals(1,calls.size());
+        shadowOf(Looper.getMainLooper()).idleFor(8,java.util.concurrent.TimeUnit.SECONDS);
+        timer.offer("Italy",true);
+        shadowOf(Looper.getMainLooper()).idleFor(1999,java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertEquals(1,calls.size());
+        shadowOf(Looper.getMainLooper()).idleFor(1,java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertEquals(java.util.Arrays.asList("Italy","Italy"),calls);
+        shadowOf(Looper.getMainLooper()).idleFor(11,java.util.concurrent.TimeUnit.SECONDS);
+        timer.offer("Japan",true);
+        assertEquals(3,calls.size());
+        timer.offer("France",true);
+        timer.cancel();
+        shadowOf(Looper.getMainLooper()).idleFor(20,java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals(3,calls.size());
+    }
+
+    @Test public void delayedEngineUsesLatestAndManualScanBypassesWait() {
+        java.util.List<String> calls=new java.util.ArrayList<>();
+        SpeechTimer timer=new SpeechTimer(new android.os.Handler(Looper.getMainLooper()),calls::add);
+        timer.offer("Old",true);
+        timer.offer("New",true);
+        assertTrue(calls.isEmpty());
+        timer.ready();
+        timer.offer("Queued",true);
+        timer.offer("Manual",false);
+        shadowOf(Looper.getMainLooper()).idleFor(20,java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals(java.util.Arrays.asList("New","Manual"),calls);
+    }
+
+    @Test public void strongFilterIsOptionalAndRemembered() {
+        MainActivity activity=Robolectric.buildActivity(MainActivity.class).setup().get();
+        ViewGroup controls=(ViewGroup)first(activity.findViewById(android.R.id.content),Switch.class)
+                .getParent().getParent();
+        Switch strong=first(controls.getChildAt(2),Switch.class);
+        assertEquals("Strong matches only",strong.getContentDescription().toString());
+        assertFalse(strong.isChecked());
+        strong.performClick();
+        assertTrue(activity.getSharedPreferences("guide",0).getBoolean("strong",false));
+    }
 }

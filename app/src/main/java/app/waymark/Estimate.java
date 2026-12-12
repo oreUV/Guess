@@ -23,7 +23,7 @@ final class Estimate {
     static Estimate cancelled() { return new Estimate("","",""); }
 
     static Estimate country(String name,float score) {
-        if (score<.25f) return new Estimate(name,"Tentative guess  ·  Try another angle","");
+        if (score<.25f) return new Estimate(name,"Tentative guess  ·  Try another angle","Possibly "+name+".");
         boolean weak=score<.7f;
         return new Estimate(name, (weak ? "Tentative guess" : "Country guess")
                 + "  ·  No clear city sign", (weak ? "Possibly " : "My guess is ") + name + ".");
