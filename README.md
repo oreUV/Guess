@@ -39,9 +39,25 @@ The [DINOv3 ConvNeXt-Small country classifier](https://huggingface.co/Simon-Kotc
 
 The seconds in the notification measure time from submitting the captured frame to preparing the result, including any remaining model loading. The time excludes waiting for a stable scene, the manual countdown, notification rendering and speech playback. Phone speed, heat and sign density all affect it.
 
+A cloud CPU test using the APK’s model files took 1.30 seconds to load and 1.38 seconds to process the first frame. The next 23 frames had a median of 0.86 seconds and a 90th percentile of 1.21 seconds. These measurements cover inference and lookup on 1536 × 662 images, using two CPU threads. Actual Android performance depends on the phone.
+
 ## Checks
 
 The desktop test measures the first country in the final result after sign reading, visual clues and place lookup. Missing and wrong countries count as misses. The strong subset measures which estimates qualify for speech with both switches on. Neither measure tests Android capture or voice playback on a physical phone.
+
+### Single-view country accuracy
+
+The [GeoGuessr test split](https://huggingface.co/datasets/marcelomoreno26/geoguessr) sample contained 400 distinct images across 45 countries. The default speech setting qualified 281 guesses and kept 119 silent. All written guesses count toward overall accuracy.
+
+| Measure | Correct | Accuracy |
+|---|---:|---:|
+| All final results | 279/400 | 69.75% |
+| Strong results only (70.25% coverage) | 236/281 | 83.99% |
+| DINOv3 classifier alone | 281/400 | 70.25% |
+
+The sample is unevenly distributed and comes from the test split associated with the fine-tuned model. It excludes exact duplicates of Waymark’s earlier development sample. Version 4’s 63.25% figure used different images and excluded sign and location lookup, so the scores cannot establish the size of the change. The app does not have verified 80% overall accuracy. These results concern the country only, with no accuracy claim for cities, regions or landmarks.
+
+### Multiple angles
 
 On 50 separate [World StreetView 500k](https://huggingface.co/datasets/josefbednar/world-streetview-500k) locations across 22 countries, the first angle was substantially harder. This is a small sample. The same 50 locations were used in all four rows.
 
