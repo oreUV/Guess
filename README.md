@@ -2,13 +2,19 @@
 
 Android 10 or newer. No account, subscription, API key or model download. The APK contains the models, city data and Android inference libraries. Waymark does not request internet, GPS or microphone permission. GeoGuessr still needs its own connection.
 
-[Download Waymark Free for Android](https://github.com/oreUV/Guess/releases/download/v5.0/Waymark-5.apk) · [View the app screen](preview.png)
+[Download for ARM64 Android phones](https://github.com/oreUV/Guess/raw/refs/heads/main/downloads/Waymark-5-arm64-v8a.apk) · [32-bit ARM download](https://github.com/oreUV/Guess/raw/refs/heads/main/downloads/Waymark-5-armeabi-v7a.apk) · [Preview](preview.png)
 
-APK SHA-256 `e19370f437519b411b6712ded24e3b7bb06ebd7e316635c7f5ebf03de28462ca`
+Choose ARM64 for most recent phones. The two signed builds have identical code and model data. They differ in their native Android libraries. The build script can produce a universal APK that includes x86 and x86_64 too.
+
+| APK | SHA-256 |
+|---|---|
+| ARM64 | `b278b28fe7c57d08fc42e94f184c0fb5b0d8a7483b741a85dfc879cbd88060ee` |
+| ARM32 | `85181860fec6348bd3f03fade22a8a5c041fb222f51a641f5cc2d5daa94e1cca` |
+| Universal | `e19370f437519b411b6712ded24e3b7bb06ebd7e316635c7f5ebf03de28462ca` |
 
 ## Use
 
-1. Install **Waymark-5.apk**. It uses the original Waymark package and signing certificate, so Android can install it over the earlier 1.0 through 4.0 APK. Waymark clears any old API key from its preferences on launch.
+1. Install the downloaded APK. It uses the original Waymark package and signing certificate, so Android can install it over the earlier 1.0 through 4.0 APK. Waymark clears any old API key from its preferences on launch.
 2. Open a GeoGuessr round. In Waymark, leave **Spoken guesses** on and turn up media volume. **Strong matches only** is on by default. Tentative country guesses remain visible. Turn this setting off to hear tentative guesses too. Very weak guesses stay silent. Install an offline English voice in Android's text-to-speech settings if needed. Android's chosen speech service handles spoken text under its own settings.
 3. Tap **Start sharing**, allow notifications and approve Android screen capture. Share only GeoGuessr where offered. Full-screen sharing can include other apps, so stop before switching away. Protected windows may appear blank.
 4. Return to the panorama. Landscape orientation works best. Hold a wide view steady. Models start loading as soon as sharing begins. The first automatic capture can start after 2.5 seconds. It takes a changed view and about one second of stillness to trigger a scan. Automatic scans start at least five seconds apart. Blank and repeated views are skipped.
@@ -18,7 +24,7 @@ APK SHA-256 `e19370f437519b411b6712ded24e3b7bb06ebd7e316635c7f5ebf03de28462ca`
 
 ## What the estimate means
 
-The [DINOv3 ConvNeXt-Small country classifier](https://huggingface.co/Simon-Kotchou/dinov3-convnext-small-geoguessr-25k-384) evaluates a 384 × 384 view. It has [55 country labels](app/src/main/assets/labels.txt). A second model compares a wide view and a center crop. It reads Latin text and checks prominent or uncertain signs with a second reader for Cyrillic. Other scripts can provide visual hints, but the app cannot transcribe them. It also uses a [TinyCLIP](https://huggingface.co/wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M) model that compares the scene to descriptions of [237 countries and territories](app/src/main/assets/world.tsv). The wider list supplies candidates whose accuracy can vary substantially. A distinctive sign can change the result even when the original classifier gives another country a high score.
+The [DINOv3 ConvNeXt-Small country classifier](https://huggingface.co/Simon-Kotchou/dinov3-convnext-small-geoguessr-25k-384) evaluates a 384 × 384 view. It has [55 country labels](app/src/main/assets/labels.txt). Waymark reads Latin text and checks prominent or uncertain signs with a second reader for Cyrillic. Other scripts can provide visual hints, but the app cannot transcribe them. It also uses a [TinyCLIP](https://huggingface.co/wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M) model that compares a wide view and a center crop to descriptions of [237 countries and territories](app/src/main/assets/world.tsv). The wider list supplies candidates whose accuracy can vary substantially. A distinctive sign can change the result even when the classifier gives another country a high score.
 
 **Strong country match** requires a classifier score of at least 0.80 for the final country, agreement with the location lookup and adequate support after combining clues. This threshold is a decision rule. It does not guarantee any particular accuracy or establish a city or landmark. A country outside the classifier’s 55 labels can appear as a tentative guess.
 
@@ -36,6 +42,15 @@ The seconds in the notification measure time from submitting the captured frame 
 ## Checks
 
 The desktop test measures the first country in the final result after sign reading, visual clues and place lookup. Missing and wrong countries count as misses. The strong subset measures which estimates qualify for speech with both switches on. Neither measure tests Android capture or voice playback on a physical phone.
+
+On 50 separate [World StreetView 500k](https://huggingface.co/datasets/josefbednar/world-streetview-500k) locations across 22 countries, the first angle was substantially harder. This is a small sample. The same 50 locations were used in all four rows.
+
+| Angles combined | Correct overall | Correct among strong results | Share qualifying for speech |
+|---|---|---|---|
+| 1 | 22/50 (44%) | 14/29 (48.3%) | 58% |
+| 2 | 23/50 (46%) | 14/17 (82.4%) | 34% |
+| 3 | 25/50 (50%) | 15/18 (83.3%) | 36% |
+| 4 | 24/50 (48%) | 14/16 (87.5%) | 32% |
 
 The desktop smoke test recognized a synthetic Interstate 95 sign as a US route and resolved an Eiffel Tower sign to Paris, France. Five synthetic city signs also resolved to the expected regions for Mendoza, Cancún, Surabaya, Иркутск and Казань. A separate [zebra photograph](https://upload.wikimedia.org/wikipedia/commons/e/e3/Plains_Zebra_Equus_quagga.jpg) triggered the zebra clue. That tests recognition of one visible animal, not the country of capture.
 
