@@ -1,0 +1,42 @@
+package app.waymark;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.util.concurrent.atomic.AtomicBoolean;
+import javax.imageio.ImageIO;
+
+/** Desktop smoke test that exercises all three packaged models with ONNX Runtime Java. */
+public class CheckModels {
+    private static Frame frame(BufferedImage im) {
+        int w=im.getWidth(),h=im.getHeight();
+        return new Frame(im.getRGB(0,0,w,h,null,0,w),w,h);
+    }
+    public static void main(String[] args) throws Exception {
+        AtomicBoolean stop=new AtomicBoolean();
+        try (Vision vision=new Vision(name->new FileInputStream(new File(args[0],name)))) {
+            BufferedImage sign=new BufferedImage(1100,640,BufferedImage.TYPE_INT_RGB);
+            Graphics2D canvas=sign.createGraphics();
+            canvas.setColor(new Color(14,77,128));
+            canvas.fillRect(0,0,1100,640);
+            canvas.setFont(new Font("SansSerif",Font.BOLD,90));
+            canvas.setColor(Color.WHITE);
+            canvas.drawString("EIFFEL TOWER",150,300);
+            canvas.dispose();
+            Frame f=frame(sign);
+            System.out.println("Recognized "+vision.readSigns(f,stop));
+            Estimate result=vision.analyze(f,stop);
+            System.out.println(result.title+" / "+result.detail);
+            if (!result.title.equals("Paris, France") || !result.detail.contains("Eiffel Tower"))
+                throw new AssertionError("Sign lookup failed");
+            for (int i=1;i<args.length;i++) {
+                f=frame(ImageIO.read(new File(args[i])));
+                result=vision.analyze(f,stop);
+                System.out.println(args[i]+" | "+result.title+" | "+result.detail);
+            }
+        }
+    }
+}

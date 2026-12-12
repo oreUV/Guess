@@ -1,0 +1,166 @@
+package app.waymark;
+
+import ai.onnxruntime.OnnxTensor;
+import ai.onnxruntime.OrtEnvironment;
+import ai.onnxruntime.OrtException;
+import ai.onnxruntime.OrtSession;
+import java.io.*;
+import java.nio.FloatBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+import app.waymark.Frame.Box;
+
+/** One serial inference worker owns the sessions and releases them after the last scan. */
+final class Vision implements AutoCloseable {
+    interface Assets { InputStream open(String name) throws IOException; }
+
+    private final OrtEnvironment env = OrtEnvironment.getEnvironment();
+    private final List<OrtSession> models = new ArrayList<>();
+    private final OrtSession country, detector, reader;
+    private final List<String> labels, alphabet;
+    private final Gazetteer places;
+
+    Vision(Assets files) throws Exception {
+        labels = lines(files,"labels.txt");
+        alphabet = lines(files,"characters.txt");
+        places = new Gazetteer(files);
+        try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
+            options.setIntraOpNumThreads(2);
+            options.setInterOpNumThreads(1);
+            options.setCPUArenaAllocator(false);
+            options.setMemoryPatternOptimization(false);
+            country = load(files,"country.onnx",options);
+            detector = load(files,"detector.onnx",options);
+            reader = load(files,"latin.onnx",options);
+        } catch (Exception | LinkageError error) {
+            close();
+            throw error;
+        }
+    }
+
+    static List<String> lines(Assets files,String name) throws IOException {
+        List<String> lines = new ArrayList<>();
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(
+                files.open(name), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line=in.readLine())!=null) lines.add(line);
+        }
+        return lines;
+    }
+
+    private OrtSession load(Assets files,String file,OrtSession.SessionOptions options)
+            throws IOException,OrtException {
+        // APK assets and local test files both report their exact remaining lengths.
+        try (DataInputStream in = new DataInputStream(files.open(file))) {
+            byte[] model = new byte[in.available()];
+            in.readFully(model);
+            if (in.read()!=-1) throw new IOException("Unexpected model size");
+            OrtSession session = env.createSession(model,options);
+            models.add(session);
+            return session;
+        }
+    }
+
+    @Override public void close() {
+        for (OrtSession session : models) {
+            try { session.close(); } catch (OrtException ignored) {}
+        }
+        models.clear();
+    }
+
+    private float[] run(OrtSession session, Frame image, Box crop, int width, int height)
+            throws OrtException {
+        float[] data=image.tensor(crop,width,height,session==country);
+        String input=session.getInputNames().iterator().next();
+        try (OnnxTensor tensor = OnnxTensor.createTensor(env,FloatBuffer.wrap(data),
+                     new long[]{1,3,height,width});
+             OrtSession.Result result = session.run(Collections.singletonMap(input,tensor))) {
+            FloatBuffer buffer=((OnnxTensor)result.get(0)).getFloatBuffer();
+            float[] out=new float[buffer.remaining()];
+            buffer.get(out);
+            return out;
+        }
+    }
+
+    Estimate analyze(Frame frame,AtomicBoolean stopped) throws OrtException {
+        float[] scores=run(country,frame,frame.street(),384,224);
+        int best=0;
+        for (int i=1;i<scores.length;i++) if (scores[i]>scores[best]) best=i;
+        List<String> signs=stopped.get() ? Collections.emptyList() : readSigns(frame,stopped);
+        return places.estimate(labels.get(best),scores[best],signs);
+    }
+
+    List<String> readSigns(Frame frame,AtomicBoolean stopped) throws OrtException {
+        float scale = Math.min(1f,832f/Math.max(frame.width,frame.height));
+        int w = Math.max(32,32*Math.round(frame.width*scale/32));
+        int h = Math.max(32,32*Math.round(frame.height*scale/32));
+        float[] mask = run(detector,frame,frame.full(),w,h);
+        List<Box> boxes=regions(mask,w,h,frame.width,frame.height);
+        List<String> signs=new ArrayList<>();
+        int tried=0;
+        for (Box box:boxes) {
+            if (stopped.get() || tried++>=10) break;
+            int width=Math.max(48,Math.min(512,Math.round(48f*box.width()/box.height())));
+            float[] text=run(reader,frame,box,width,48);
+            String sign=decode(text);
+            if (sign.length()>=3) signs.add(sign);
+        }
+        return signs;
+    }
+
+    // CTC decoding. Index zero is blank. Repeated letters require an intervening blank.
+    private String decode(float[] scores) {
+        int count=alphabet.size()+1;
+        if (scores.length%count!=0) throw new IllegalStateException("Wrong alphabet");
+        StringBuilder output=new StringBuilder();
+        int previous=0,letters=0;
+        float confidence=0;
+        for (int i=0;i<scores.length;i+=count) {
+            int best=0;
+            for (int j=1;j<count;j++) if (scores[i+j]>scores[i+best]) best=j;
+            if (best!=0 && best!=previous) {
+                output.append(alphabet.get(best-1));
+                confidence+=scores[i+best];
+                letters++;
+            }
+            previous=best;
+        }
+        return letters>0 && confidence/letters>=.78f ? output.toString().trim() : "";
+    }
+
+    // Connected components of the detector heat map, expanded to include letter edges.
+    private static List<Box> regions(float[] mask,int w,int h,int originalW,int originalH) {
+        List<Box> boxes=new ArrayList<>();
+        int[] queue=new int[mask.length];
+        for (int start=0;start<mask.length;start++) {
+            if (mask[start]<.33f) continue;
+            int l=w,t=h,r=0,b=0,tail=1;
+            queue[0]=start;
+            float sum=mask[start];
+            mask[start]=0;
+            for (int head=0;head<tail;head++) {
+                int p=queue[head],x=p%w,y=p/w;
+                l=Math.min(l,x); t=Math.min(t,y);
+                r=Math.max(r,x+1); b=Math.max(b,y+1);
+                for (int j=Math.max(0,y-1);j<=Math.min(h-1,y+1);j++) {
+                    for (int i=Math.max(0,x-1);i<=Math.min(w-1,x+1);i++) {
+                        int n=j*w+i;
+                        if (mask[n]>=.33f) {
+                            sum+=mask[n];
+                            mask[n]=0;
+                            queue[tail++]=n;
+                        }
+                    }
+                }
+            }
+            if (tail<20 || sum/tail<.55f || b-t<3 || r-l<1.3f*(b-t)) continue;
+            if (t<h*.045f || b>h*.95f) continue;
+            int pad=Math.max(2,Math.round(.72f*(b-t)*(r-l)/(b-t+r-l)));
+            boxes.add(new Box(Math.max(0,l-pad)*originalW/w,Math.max(0,t-pad)*originalH/h,
+                    Math.min(w,r+pad)*originalW/w,Math.min(h,b+pad)*originalH/h));
+        }
+        boxes.sort((a,b) -> Integer.compare(b.width()*b.height(),a.width()*a.height()));
+        return boxes;
+    }
+}

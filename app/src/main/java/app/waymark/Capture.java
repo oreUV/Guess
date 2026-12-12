@@ -1,0 +1,185 @@
+package app.waymark;
+
+import android.graphics.Bitmap;
+import android.graphics.PixelFormat;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.VirtualDisplay;
+import android.media.Image;
+import android.media.ImageReader;
+import android.media.projection.MediaProjection;
+import android.os.Handler;
+import android.os.SystemClock;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.IntBuffer;
+
+/** Confined to the capture thread. Owns one display for the entire consent session. */
+final class Capture extends MediaProjection.Callback {
+    interface Listener {
+        void status(String title, String body);
+        void submit(Frame scene);
+        void stopped();
+    }
+
+    private final MediaProjection projection;
+    private final Handler handler;
+    private final Listener listener;
+    private final int dpi;
+    private final SceneGate gate = new SceneGate();
+    private VirtualDisplay display;
+    private ImageReader reader;
+    private Bitmap current;
+    private boolean visible = true, busy, closed, automatic;
+    private long manualAt, startAt;
+
+    Capture(MediaProjection projection, Handler handler, Listener listener, int dpi, boolean auto) {
+        this.projection = projection;
+        this.handler = handler;
+        this.listener = listener;
+        this.dpi = dpi;
+        automatic = auto;
+    }
+
+    void begin(int w, int h) {
+        projection.registerCallback(this, handler);
+        resize(w, h);
+        startAt = now() + 4500;
+        handler.post(this::poll);
+    }
+
+    @Override public void onStop() { listener.stopped(); }
+
+    @Override public void onCapturedContentResize(int width, int height) { resize(width, height); }
+
+    void resize(int w, int h) {
+        if (closed || w <= 0 || h <= 0) return;
+        float scale = Math.min(1f, 1536f / Math.max(w,h));
+        int width = Math.max(1, Math.round(w * scale));
+        int height = Math.max(1, Math.round(h * scale));
+        if (reader != null && reader.getWidth() == width && reader.getHeight() == height) return;
+        clearFrame();
+        ImageReader old = reader;
+        try {
+            reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 3);
+            if (display == null) {
+                display = projection.createVirtualDisplay("Waymark",width,height,dpi,
+                        DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,reader.getSurface(),null,handler);
+                if (display == null) throw new IllegalStateException("No virtual display");
+            } else {
+                display.resize(width,height,dpi);
+                display.setSurface(reader.getSurface());
+            }
+        } catch (RuntimeException error) {
+            listener.stopped();
+        } finally {
+            if (old != null) old.close();
+        }
+    }
+
+    @Override public void onCapturedContentVisibilityChanged(boolean showing) {
+        if (closed || showing == visible) return;
+        visible = showing;
+        clearFrame();
+        // Opening the shade can conceal the shared window. Keep its last result readable.
+        if (showing) startAt = Math.max(startAt, now() + 1200);
+    }
+
+    void waiting() {
+        listener.status(automatic ? "Watching for a new view" : "Manual scans",
+                automatic ? "Hold the panorama still for a moment." : "Tap Scan and return to the panorama.");
+    }
+
+    void request() {
+        if (busy || closed) return;
+        manualAt = now() + 2800;
+        listener.status("Scanning in 3 seconds", "Close the notification shade and show the game.");
+    }
+
+    void finished() { busy = false; }
+
+    private long now() { return SystemClock.elapsedRealtime(); }
+
+    private void poll() {
+        if (closed) return;
+        try {
+            long time = now();
+            try (Image image = reader.acquireLatestImage()) {
+                if (image != null && visible) {
+                    copy(image);
+                    gate.observe(grid(current),time);
+                }
+            }
+            boolean manual = manualAt != 0 && time >= manualAt;
+            boolean auto = automatic && manualAt == 0 && time >= startAt;
+            if (!busy && (auto || manual) && current != null && gate.ready(time,manual)) {
+                busy = true;
+                gate.submitted(time);
+                manualAt = 0;
+                listener.submit(new Frame(packed.clone(),current.getWidth(),current.getHeight()));
+            } else if (manual && time > manualAt + 3200) {
+                manualAt = 0;
+                listener.status("No visible scene", "Show the game and try Scan again.");
+            }
+        } catch (RuntimeException e) {
+            listener.stopped();
+            return;
+        }
+        handler.postDelayed(this::poll, 500);
+    }
+
+    private void copy(Image image) {
+        int w = image.getWidth(), h = image.getHeight();
+        Image.Plane plane = image.getPlanes()[0];
+        if (plane.getPixelStride() != 4) throw new IllegalStateException("Expected RGBA");
+        if (current == null) current = Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+        if (packed == null) packed = new int[w * h];
+        readRgba(plane.getBuffer(),plane.getRowStride(),current,packed);
+    }
+
+    private int[] packed;
+
+    // Bitmap's native storage can differ by runtime. setPixels takes explicit ARGB values.
+    static void readRgba(ByteBuffer src, int stride, Bitmap target, int[] argb) {
+        int width = target.getWidth(), height = target.getHeight();
+        IntBuffer rows = src.order(ByteOrder.LITTLE_ENDIAN).asIntBuffer();
+        for (int y = 0; y < height; y++) {
+            // Some devices omit padding after the final row.
+            rows.position(y * (stride / 4));
+            rows.get(argb, y * width, width);
+        }
+        for (int i = 0; i < argb.length; i++) {
+            int abgr = argb[i];
+            argb[i] = (abgr & 0xff00ff00) | ((abgr & 255) << 16) | ((abgr >>> 16) & 255);
+        }
+        target.setPixels(argb,0,width,0,0,width,height);
+    }
+
+    private static int[] grid(Bitmap bitmap) {
+        int[] data = new int[24 * 16];
+        for (int y=0; y<16; y++) {
+            for (int x=0; x<24; x++) {
+                int px = (int)(bitmap.getWidth() * (0.08 + 0.84 * x / 23));
+                int py = (int)(bitmap.getHeight() * (0.16 + 0.65 * y / 15));
+                data[y*24+x] = bitmap.getPixel(px,py);
+            }
+        }
+        return data;
+    }
+
+    private void clearFrame() {
+        gate.resetView();
+        if (current != null) current.recycle();
+        current = null;
+        packed = null;
+    }
+
+    void close() {
+        closed = true;
+        handler.removeCallbacksAndMessages(null);
+        projection.unregisterCallback(this);
+        if (display != null) display.release();
+        if (reader != null) reader.close();
+        clearFrame();
+        projection.stop();
+    }
+}

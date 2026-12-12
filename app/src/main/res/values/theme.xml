@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.Waymark" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#91F1CC</item>
+        <item name="android:windowBackground">#091C21</item>
+        <item name="android:statusBarColor">#091C21</item>
+        <item name="android:navigationBarColor">#091C21</item>
+        <item name="android:colorBackground">#091C21</item>
+    </style>
+</resources>

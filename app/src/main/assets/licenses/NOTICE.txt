@@ -1,0 +1,37 @@
+Waymark 2.0 • Offline edition
+This distribution includes a noncommercial foundation model. For personal, noncommercial use.
+
+Country model
+Mario Sanjuan Cantó, GeoGuessr Country Classifier ConvNeXt V2 Tiny
+https://huggingface.co/Mario12345678/geoguessr-country-classifier-convnextv2
+The fine-tuning card declares Apache-2.0. The original config identifies the base
+weights as CC BY-NC 4.0. The latter restrictions are retained here.
+https://huggingface.co/timm/convnextv2_tiny.fcmae_ft_in22k_in1k
+https://github.com/facebookresearch/ConvNeXt-V2
+Copyright Meta Platforms, Inc. and affiliates.
+Changes for this app: converted weights to ONNX and quantized selected weights
+per channel to signed 8-bit. Conversion source in tools/export.py.
+Original checkpoint SHA256 ab7be452abe9fd29a5fd3a9f97f34e67e4da1b360392c02d100f455ccbad24a3.
+See geoguessr-country-classifier-convnextv2.card, convlicense, bync and the Apache
+License 2.0 in paddlelicense. Training label names and test data reference:
+https://huggingface.co/datasets/moondream/geoguessr-countries-finetune
+No dataset photographs are included.
+
+Text detection and recognition
+PaddlePaddle authors and RapidOCR Authors, Apache License 2.0.
+https://github.com/PaddlePaddle/PaddleOCR
+https://github.com/RapidAI/RapidOCR
+ch_PP-OCRv4_det_infer.onnx from rapidocr_onnxruntime 1.4.4, renamed detector.onnx.
+latin_PP-OCRv5_rec_mobile.onnx from RapidAI/RapidOCR v3.10.0, renamed latin.onnx.
+https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/latin_PP-OCRv5_rec_mobile.onnx
+The character table was extracted from metadata with a space token appended.
+See rapidlicense and paddlelicense.
+
+ONNX Runtime 1.22.0, Microsoft Corporation, MIT.
+https://github.com/microsoft/onnxruntime/tree/v1.22.0
+See ORT-LICENSE and ORT-notices.
+
+GeoNames geographical database. CC BY 4.0, see by.
+https://www.geonames.org/ • https://download.geonames.org/export/dump/
+cities15000.zip and countryInfo.txt reduced, normalized, deduplicated and sorted
+for an offline city lookup. No endorsement by the original authors is implied.

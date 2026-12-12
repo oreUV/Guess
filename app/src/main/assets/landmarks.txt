@@ -1,0 +1,189 @@
+Paris|France|Eiffel Tower|Tour Eiffel
+Paris|France|Louvre Museum|Musee du Louvre|Louvre
+Paris|France|Arc de Triomphe
+Marseille|France|Old Port of Marseille|Vieux Port de Marseille
+Nice|France|Promenade des Anglais
+Lyon|France|Basilica of Notre-Dame de Fourviere|Basilique de Fourviere
+Bordeaux|France|Place de la Bourse
+Strasbourg|France|Strasbourg Cathedral
+London|United Kingdom|Big Ben
+London|United Kingdom|Tower Bridge
+London|United Kingdom|Buckingham Palace
+Manchester|United Kingdom|Manchester Cathedral
+Edinburgh|United Kingdom|Edinburgh Castle
+Glasgow|United Kingdom|Glasgow Cathedral
+Liverpool|United Kingdom|Royal Albert Dock
+Cardiff|United Kingdom|Cardiff Castle
+Belfast|United Kingdom|Titanic Belfast
+Oxford|United Kingdom|Bodleian Library
+Cambridge|United Kingdom|King's College Chapel
+York|United Kingdom|York Minster
+Dublin|Ireland|Trinity College Dublin
+Cork|Ireland|English Market
+Rome|Italy|Colosseum|Colosseo|@Roma
+Florence|Italy|Florence Cathedral|@Firenze
+Venice|Italy|Rialto Bridge|Ponte di Rialto|@Venezia
+Milan|Italy|Milan Cathedral|Duomo di Milano|@Milano
+Pisa|Italy|Leaning Tower of Pisa|Torre di Pisa
+Naples|Italy|Castel Nuovo|@Napoli
+Turin|Italy|Mole Antonelliana|@Torino
+Verona|Italy|Verona Arena|Arena di Verona
+Vatican City|Vatican City|St Peter's Basilica
+Berlin|Germany|Brandenburg Gate|Brandenburger Tor
+Munich|Germany|Marienplatz|@Munchen
+Hamburg|Germany|Elbphilharmonie
+Cologne|Germany|Cologne Cathedral|Kolner Dom|@Koln
+Frankfurt|Germany|Romerberg
+Dresden|Germany|Dresden Frauenkirche
+Heidelberg|Germany|Heidelberg Castle
+Madrid|Spain|Prado Museum|Museo del Prado
+Barcelona|Spain|Sagrada Familia
+Seville|Spain|Seville Cathedral|@Sevilla
+Granada|Spain|Alhambra
+Valencia|Spain|City of Arts and Sciences
+Bilbao|Spain|Guggenheim Museum Bilbao
+Lisbon|Portugal|Belem Tower|Torre de Belem|@Lisboa
+Porto|Portugal|Dom Luis I Bridge
+Amsterdam|Netherlands|Rijksmuseum
+Rotterdam|Netherlands|Erasmus Bridge|Erasmusbrug
+The Hague|Netherlands|Peace Palace|@Den Haag
+Brussels|Belgium|Grand Place|@Bruxelles|@Brussel
+Bruges|Belgium|Belfry of Bruges|@Brugge
+Antwerp|Belgium|Antwerp Cathedral|@Antwerpen
+Bern|Switzerland|Zytglogge
+Zurich|Switzerland|Grossmunster
+Geneva|Switzerland|Jet d'Eau|@Geneve
+Vienna|Austria|Schonbrunn Palace|@Wien
+Salzburg|Austria|Hohensalzburg Fortress
+Budapest|Hungary|Hungarian Parliament Building
+Prague|Czechia|Charles Bridge|Karluv Most|@Praha
+Brno|Czechia|Spilberk Castle
+Warsaw|Poland|Palace of Culture and Science|@Warszawa
+Krakow|Poland|Wawel Castle
+Gdansk|Poland|Neptune's Fountain
+Wroclaw|Poland|Centennial Hall
+Copenhagen|Denmark|Nyhavn|@Kobenhavn
+Stockholm|Sweden|Vasa Museum|Vasamuseet
+Gothenburg|Sweden|Liseberg|@Goteborg
+Oslo|Norway|Oslo Opera House
+Bergen|Norway|Bryggen
+Helsinki|Finland|Helsinki Cathedral
+Reykjavik|Iceland|Hallgrimskirkja
+Tallinn|Estonia|Tallinn Town Hall
+Riga|Latvia|House of the Black Heads
+Vilnius|Lithuania|Gediminas Tower
+Bratislava|Slovakia|Bratislava Castle
+Ljubljana|Slovenia|Ljubljana Castle
+Zagreb|Croatia|Zagreb Cathedral
+Dubrovnik|Croatia|Walls of Dubrovnik
+Split|Croatia|Diocletian's Palace
+Belgrade|Serbia|Belgrade Fortress|@Beograd
+Bucharest|Romania|Palace of the Parliament|@Bucuresti
+Sofia|Bulgaria|Alexander Nevsky Cathedral
+Athens|Greece|Acropolis|@Athina
+Istanbul|Turkey|Hagia Sophia|Ayasofya
+Istanbul|Turkey|Galata Tower|Galata Kulesi
+Ankara|Turkey|Anitkabir
+Izmir|Turkey|Izmir Clock Tower
+Kyiv|Ukraine|Saint Sophia Cathedral|@Kiev
+Moscow|Russia|Red Square|@Moskva
+Saint Petersburg|Russia|Hermitage Museum
+Tokyo|Japan|Tokyo Tower
+Tokyo|Japan|Tokyo Skytree
+Kyoto|Japan|Kiyomizu-dera
+Osaka|Japan|Osaka Castle
+Hiroshima|Japan|Atomic Bomb Dome
+Yokohama|Japan|Yokohama Landmark Tower
+Sapporo|Japan|Sapporo Clock Tower
+Nagoya|Japan|Nagoya Castle
+Seoul|South Korea|Gyeongbokgung Palace|Gyeongbokgung
+Busan|South Korea|Haeundae Beach
+Taipei|Taiwan|Taipei 101
+Hong Kong|Hong Kong|Victoria Peak
+Beijing|China|Forbidden City
+Shanghai|China|Oriental Pearl Tower
+Singapore|Singapore|Marina Bay Sands
+Singapore|Singapore|Gardens by the Bay
+Bangkok|Thailand|Grand Palace Bangkok
+Chiang Mai|Thailand|Wat Chedi Luang
+Phnom Penh|Cambodia|Royal Palace of Phnom Penh
+Siem Reap|Cambodia|Angkor Wat
+Kuala Lumpur|Malaysia|Petronas Towers|Petronas Twin Towers
+Jakarta|Indonesia|Monas
+Surabaya|Indonesia|Heroes Monument Surabaya
+Manila|Philippines|Rizal Park
+Cebu City|Philippines|Magellan's Cross
+Hanoi|Vietnam|Hoan Kiem Lake
+Ho Chi Minh City|Vietnam|Ben Thanh Market
+Dhaka|Bangladesh|Lalbagh Fort
+New Delhi|India|India Gate
+Delhi|India|Red Fort
+Agra|India|Taj Mahal
+Mumbai|India|Gateway of India
+Kolkata|India|Victoria Memorial
+Bengaluru|India|Bangalore Palace|@Bangalore
+Chennai|India|Marina Beach
+Hyderabad|India|Charminar
+Jaipur|India|Hawa Mahal
+Pune|India|Shaniwar Wada
+Amritsar|India|Golden Temple
+Kathmandu|Nepal|Boudhanath Stupa
+Dubai|United Arab Emirates|Burj Khalifa
+Abu Dhabi|United Arab Emirates|Sheikh Zayed Grand Mosque
+Jerusalem|Israel|Western Wall
+Tel Aviv|Israel|Azrieli Center
+Cairo|Egypt|Cairo Tower
+Giza|Egypt|Great Pyramid of Giza
+Marrakesh|Morocco|Jemaa el-Fnaa|@Marrakech
+Cape Town|South Africa|Table Mountain
+Johannesburg|South Africa|Apartheid Museum
+Pretoria|South Africa|Union Buildings
+Durban|South Africa|Moses Mabhida Stadium
+Nairobi|Kenya|Kenyatta International Convention Centre
+Mombasa|Kenya|Fort Jesus
+Gaborone|Botswana|Three Dikgosi Monument
+Accra|Ghana|Independence Arch
+Lagos|Nigeria|Lekki Conservation Centre
+Abuja|Nigeria|Aso Rock
+Sydney|Australia|Sydney Opera House
+Melbourne|Australia|Flinders Street Station
+Brisbane|Australia|Story Bridge
+Perth|Australia|Elizabeth Quay
+Adelaide|Australia|Adelaide Oval
+Canberra|Australia|Australian War Memorial
+Auckland|New Zealand|Auckland Sky Tower
+Wellington|New Zealand|Te Papa
+Christchurch|New Zealand|Christchurch Botanic Gardens
+Toronto|Canada|CN Tower
+Vancouver|Canada|Stanley Park
+Montreal|Canada|Notre-Dame Basilica of Montreal
+Ottawa|Canada|Parliament Hill
+Calgary|Canada|Calgary Tower
+Quebec City|Canada|Chateau Frontenac
+Mexico City|Mexico|Palacio de Bellas Artes|@Ciudad de Mexico
+Guadalajara|Mexico|Guadalajara Cathedral
+Monterrey|Mexico|Fundidora Park
+Cancun|Mexico|El Rey Ruins
+Buenos Aires|Argentina|Obelisco de Buenos Aires
+Santiago|Chile|Gran Torre Santiago
+Valparaiso|Chile|Cerro Alegre
+Lima|Peru|Plaza Mayor de Lima
+Cusco|Peru|Sacsayhuaman
+La Paz|Bolivia|Plaza Murillo
+Bogota|Colombia|Monserrate
+Medellin|Colombia|Plaza Botero
+Cartagena|Colombia|Castillo San Felipe de Barajas
+Rio de Janeiro|Brazil|Christ the Redeemer|Cristo Redentor
+Sao Paulo|Brazil|Sao Paulo Museum of Art
+Brasilia|Brazil|Cathedral of Brasilia
+Salvador|Brazil|Elevador Lacerda
+Curitiba|Brazil|Oscar Niemeyer Museum
+New York|United States|Empire State Building|@New York City
+New York|United States|Statue of Liberty
+San Francisco|United States|Golden Gate Bridge
+Los Angeles|United States|Hollywood Sign
+Seattle|United States|Space Needle
+Chicago|United States|Willis Tower
+Washington DC|United States|Washington Monument
+Las Vegas|United States|Bellagio Fountains
+Boston|United States|Fenway Park
