@@ -22,7 +22,7 @@ public class CoreTest {
         SceneGate gate = new SceneGate();
         gate.observe(a,0);
         gate.observe(b,1000);
-        assertFalse(gate.ready(2000,false));
+        assertFalse(gate.ready(1999,false));
         assertTrue(gate.ready(2500,false));
         gate.resetView();
         assertFalse(gate.ready(3000,true));
@@ -42,12 +42,14 @@ public class CoreTest {
         gate.observe(a,1);
         gate.submitted(2000);
         gate.observe(b,3000);
-        assertFalse(gate.ready(16999,false));
-        assertTrue(gate.ready(17000,false));
+        assertFalse(gate.ready(6999,false));
+        assertTrue(gate.ready(7000,false));
     }
 
     private static Gazetteer places;
     private static World world;
+    private static Regions regions;
+    private static Vision.Assets source;
     private static java.util.List<String> countries,features,labels;
     private static float[] similarity() { return new float[countries.size()+features.size()]; }
     private static int feature(String name) {
@@ -63,6 +65,8 @@ public class CoreTest {
     @BeforeClass public static void data() throws Exception {
         File assets = new File("src/main/assets");
         Vision.Assets files=name -> new FileInputStream(new File(assets,name));
+        source=files;
+        regions=new Regions(files);
         countries=Vision.lines(files,"world.tsv");
         features=Vision.lines(files,"visual-clues.tsv");
         labels=Vision.lines(files,"labels.txt");
@@ -154,5 +158,67 @@ public class CoreTest {
         float[] sim=similarity();
         sim[feature("yellow diamond sign")]=.35f;
         assertEquals("Australia",world.combine(local("Australia"),sim,Collections.emptyList()).country);
+    }
+
+    @Test public void everyRegionResolvesItsSignNames() throws Exception {
+        java.util.List<String> rows=Vision.lines(source,"regions.tsv");
+        assertEquals(31,rows.size());
+        for (String row:rows) {
+            String[] f=row.split("\\|");
+            for (String city:f[2].split(";")) {
+                for (String alias:city.split("=")) {
+                    Regions.Match found=regions.sign(f[0],Collections.singletonList(alias));
+                    assertNotNull(alias,found);
+                    assertEquals(alias,f[1],found.zone.name);
+                    assertEquals(alias,city.split("=")[0],found.place);
+                }
+            }
+        }
+    }
+
+    @Test public void ambiguousNamesDoNotOverrideCountry() {
+        assertNull(regions.sign("Bolivia",Collections.singletonList("La Paz")));
+        assertNull(regions.sign("Spain",Collections.singletonList("Córdoba")));
+        assertNull(regions.sign("Argentina",java.util.Arrays.asList("Salta","Mendoza")));
+        assertEquals("Yakutia",regions.sign("Russia",Collections.singletonList("ЯКУТСК")).zone.name);
+    }
+
+    @Test public void regionRequiresDistinctTerrainInBothViews() throws Exception {
+        float[] scene=new float[512],empty=new float[512];
+        try (java.io.DataInputStream in=new java.io.DataInputStream(source.open("regions.bin"))) {
+            for (int i=0;i<512;i++) scene[i]=in.readFloat();
+        }
+        assertNull(regions.landscape("Argentina",empty,empty));
+        assertNull(regions.landscape("Canada",scene,scene));
+        assertEquals("Northwest",regions.landscape("Argentina",scene,scene).name);
+        World.Guess g=new World.Guess("Argentina",.91f,null);
+        Estimate estimate=regions.resolve(places,g,Collections.emptyList(),scene,scene);
+        assertEquals("Northwest, Argentina",estimate.title);
+        assertFalse(estimate.speech.contains("Salta"));
+        Estimate signed=regions.resolve(places,g,Collections.singletonList("Mendoza"),scene,scene);
+        assertEquals("Mendoza, Argentina",signed.title);
+        assertTrue(signed.detail.contains("Cuyo"));
+    }
+
+    @Test public void usesCyrillicAndLocalSigns() {
+        assertEquals("Ukraine",world.combine(local("Russia"),similarity(),
+                Collections.singletonList("ВУЛИЦЯ")).country);
+        assertEquals("Kyrgyzstan",world.combine(local("Russia"),similarity(),
+                Collections.singletonList("БИШКЕК")).country);
+        assertEquals("Turkey",world.combine(local("Spain"),similarity(),
+                Collections.singletonList("DUR")).country);
+        assertTrue(world.combine(local("Czechia"),similarity(),
+                Collections.singletonList("Dvořák")).reason.contains("ř"));
+    }
+
+    @Test public void stillFrameIsEligibleAfterOneSecond() {
+        SceneGate gate=new SceneGate();
+        gate.observe(a,300);
+        assertFalse(gate.ready(1299,false));
+        assertTrue(gate.ready(1300,false));
+        gate.submitted(1300);
+        gate.observe(b,1500);
+        assertFalse(gate.ready(6299,false));
+        assertTrue(gate.ready(6300,false));
     }
 }

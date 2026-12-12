@@ -2,7 +2,7 @@ package app.waymark;
 
 /** A tiny RGB grid is enough to reject blank, moving and repeated frames locally. */
 final class SceneGate {
-    static final long INTERVAL = 15000;
+    static final long INTERVAL = 5000;
     private int[] anchor, submitted;
     private long stableSince, nextAuto;
 
@@ -20,7 +20,7 @@ final class SceneGate {
     boolean ready(long now, boolean manual) {
         if (anchor == null) return false;
         if (manual) return true;
-        return now >= nextAuto && now - stableSince >= 1500
+        return now >= nextAuto && now - stableSince >= 1000
                 && (submitted == null || distance(anchor, submitted) >= 30);
     }
 

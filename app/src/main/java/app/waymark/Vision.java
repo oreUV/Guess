@@ -17,14 +17,17 @@ final class Vision implements AutoCloseable {
 
     private final OrtEnvironment env = OrtEnvironment.getEnvironment();
     private final List<OrtSession> models = new ArrayList<>();
-    private final OrtSession country, detector, reader, visual;
-    private final List<String> labels, alphabet;
+    private final OrtSession country, detector, reader, visual, cyrillic;
+    private final List<String> labels, alphabet, cyrillicAlphabet;
     private final Gazetteer places;
     private final World world;
+    private final Regions regions;
 
     Vision(Assets files) throws Exception {
         labels = lines(files,"labels.txt");
         alphabet = lines(files,"characters.txt");
+        cyrillicAlphabet = lines(files,"cyrillic.txt");
+        regions = new Regions(files);
         places = new Gazetteer(files);
         world = new World(files,labels);
         try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
@@ -36,6 +39,7 @@ final class Vision implements AutoCloseable {
             visual = load(files,"visual.onnx",options);
             detector = load(files,"detector.onnx",options);
             reader = load(files,"latin.onnx",options);
+            cyrillic = load(files,"cyrillic.onnx",options);
         } catch (Exception | LinkageError error) {
             close();
             throw error;
@@ -95,10 +99,7 @@ final class Vision implements AutoCloseable {
         if (stopped.get()) return Estimate.cancelled();
         List<String> signs=readSigns(frame,stopped);
         World.Guess guess=world.combine(scores,similarities,signs);
-        Estimate result=places.estimate(guess.country,guess.support,signs);
-        if (guess.reason==null || result.speech.isEmpty() || !result.title.endsWith(guess.country)) return result;
-        String body=result.title.equals(guess.country) ? "Clue · "+guess.reason : result.detail+"  ·  "+guess.reason;
-        return new Estimate(result.title,body,result.speech);
+        return regions.resolve(places,guess,signs,wide,center);
     }
 
     List<String> readSigns(Frame frame,AtomicBoolean stopped) throws OrtException {
@@ -113,14 +114,32 @@ final class Vision implements AutoCloseable {
             if (stopped.get() || tried++>=10) break;
             int width=Math.max(48,Math.min(512,Math.round(48f*box.width()/box.height())));
             float[] text=run(reader,frame,box,width,48);
-            String sign=decode(text);
-            if (sign.length()>=3) signs.add(sign);
+            Reading best=decode(text,alphabet);
+            // Try Cyrillic on the largest signs and uncertain Latin reads only.
+            if (tried<=3 || (tried<=6 && best.confidence<.84f)) {
+                Reading other=decode(run(cyrillic,frame,box,width,48),cyrillicAlphabet);
+                // An exact dictionary hit can disambiguate a convincing Latin lookalike.
+                if (other.confidence>=.65f && other.text.matches("[\u0400-\u04ff]{5,}") &&
+                        regions.sign("Russia",Collections.singletonList(other.text))!=null) {
+                    signs.add(other.text);
+                    continue;
+                }
+                if (other.text.matches(".*[\u0400-\u04ff]{3,}.*") &&
+                        other.confidence>.84f && other.confidence>best.confidence+.015f) best=other;
+            }
+            if (best.text.length()>=3 && best.confidence>=.78f) signs.add(best.text);
         }
         return signs;
     }
 
     // CTC decoding. Index zero is blank. Repeated letters require an intervening blank.
-    private String decode(float[] scores) {
+    private static final class Reading {
+        final String text;
+        final float confidence;
+        Reading(String text,float confidence) { this.text=text; this.confidence=confidence; }
+    }
+
+    private Reading decode(float[] scores,List<String> alphabet) {
         int count=alphabet.size()+1;
         if (scores.length%count!=0) throw new IllegalStateException("Wrong alphabet");
         StringBuilder output=new StringBuilder();
@@ -136,7 +155,7 @@ final class Vision implements AutoCloseable {
             }
             previous=best;
         }
-        return letters>0 && confidence/letters>=.78f ? output.toString().trim() : "";
+        return new Reading(output.toString().trim(),letters>0 ? confidence/letters : 0f);
     }
 
     // Connected components of the detector heat map, expanded to include letter edges.

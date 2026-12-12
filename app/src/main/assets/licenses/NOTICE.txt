@@ -1,4 +1,4 @@
-Waymark 3.0 • Offline edition
+Waymark 4.0 • Offline edition
 This distribution includes a noncommercial foundation model. For personal, noncommercial use.
 
 Country model
@@ -24,7 +24,11 @@ https://github.com/RapidAI/RapidOCR
 ch_PP-OCRv4_det_infer.onnx from rapidocr_onnxruntime 1.4.4, renamed detector.onnx.
 latin_PP-OCRv5_rec_mobile.onnx from RapidAI/RapidOCR v3.10.0, renamed latin.onnx.
 https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/latin_PP-OCRv5_rec_mobile.onnx
-The character table was extracted from metadata with a space token appended.
+cyrillic_PP-OCRv5_rec_mobile.onnx from RapidAI/RapidOCR v3.10.0, renamed cyrillic.onnx.
+https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/cyrillic_PP-OCRv5_rec_mobile.onnx
+Original SHA-256 90f761b4bfcce0c8c561c0cb5c887b0971d3ec01c32164bdf7374a35b0982711.
+Large Cyrillic model weights stored in half precision via tools/compact_reader.py.
+Each character table was extracted from metadata with a space token appended.
 See rapidlicense and paddlelicense.
 
 ONNX Runtime 1.22.0, Microsoft Corporation, MIT.

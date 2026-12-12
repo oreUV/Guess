@@ -52,7 +52,7 @@ LT|gatve|lietuva
 VN|duong|thanh pho|cam dung|loi ra|viet nam|quoc lo
 ID|kabupaten|kecamatan|dilarang parkir|jalan tol
 MY|lebuhraya|had laju|persimpangan
-MY ID BN|jalan|keluar|berhenti
+MY ID BN|jalan|keluar
 SG|expressway singapore|singapura
 PH|barangay|bawal|lungsod
 IN|national highways authority of india|gram panchayat|bharat
@@ -73,3 +73,34 @@ MN|ulaanbaatar|mongolia
 KG|bishkek|kyrgyzstan
 KZ|kazakhstan|astana
 GE|georgia country|tbilisi
+GB|high street|roundabout|carriageway|no through route
+IE|amach|baile|sraid|luas|bothar
+FR|rue de la|avenue du|centre ville|mairie
+ES|calle de|calle mayor|direccion unica
+PT|camara municipal|estrada nacional
+IT|via roma|piazza|comune di
+DE AT CH|strasse|zentrum|bahnhof
+AT|wiener strasse|bundesstrasse
+CH|schweiz|suisse|svizzera
+CZ|namesti|okres|praha
+SK|bratislava|slovensko
+HU|budapest|magyarorszag|utca
+LV|latvija|pagasts|novads
+EE|tanav|vald
+LT|lietuva|gatve|savivaldybe
+PL|polska|wojewodztwo|powiat
+MY BN|berhenti
+ID|desa|jalan raya|kota|provinsi|kelurahan
+PH|barangay|lungsod ng|lalawigan
+VN|thanh pho|tinh lo|quoc lo|viet nam|quan
+RO|strada|judetul|orasul
+HR|hrvatska|zupanija
+AL|shqiperi|tirana|bashkia
+TR|dur|sokak|caddesi|mahallesi
+IN|national highway|nagar palika
+LK|sri lanka|lanka
+MX|tope|topes
+AR|provincia de buenos aires
+ZA|kaapstad|suid afrika|straat
+KE TZ|barabara|karibu
+US|united states

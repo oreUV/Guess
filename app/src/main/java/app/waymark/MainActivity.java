@@ -84,11 +84,11 @@ public final class MainActivity extends Activity {
         add(body,options,10);
         toggle("Spoken guesses", "Read results aloud in English", "voice");
         divider();
-        toggle("Automatic scans", "New views, 15 seconds apart", "auto");
+        toggle("Automatic scans", "New views, 5 seconds apart", "auto");
         divider();
         LinearLayout engine = settingRow();
         LinearLayout labels = column();
-        labels.addView(text("World coverage",16,TEXT,true));
+        labels.addView(text("Offline recognition",16,TEXT,true));
         add(labels,text("237 countries and territories",13,MUTED,false),2);
         engine.addView(labels,new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
         engine.addView(text("Offline",13,MINT,true));
@@ -190,7 +190,7 @@ public final class MainActivity extends Activity {
         status.setBackground(round(live ? 0xff18483f : PANEL,22));
         heading.setText(live ? GuideService.title : "Screen guide");
         detail.setText(live ? GuideService.detail :
-                "Listen for the country and check the notification for clues from signs, wildlife and terrain.");
+                "Listen for a location. The notification shows clues, regional estimates and scan time.");
         primary.setText(live ? "Stop sharing" : "Start sharing");
         primary.setBackground(new RippleDrawable(ColorStateList.valueOf(0x26091c21),
                 round(live ? PEACH : MINT,18),null));
@@ -227,7 +227,7 @@ public final class MainActivity extends Activity {
             return;
         }
         String mode = prefs.getBoolean("auto",true)
-                ? "New, steady views are scanned automatically, at most once every 15 seconds."
+                ? "New, steady views are scanned automatically, at most once every 5 seconds."
                 : "Only tapping Scan in the notification scans a frame.";
         new AlertDialog.Builder(this).setTitle("Share the game screen")
                 .setMessage(mode + " Recognition runs on your phone. No images are uploaded.\n\n"

@@ -78,6 +78,14 @@ public final class GuideService extends Service implements Capture.Listener {
                 registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
                 receiverRegistered = true;
                 running = true;
+                // Start loading while the player switches back to the game.
+                inference.execute(() -> {
+                    if (ending.get()) return;
+                    try { vision=new Vision(name -> getAssets().open(name)); }
+                    catch (Exception | LinkageError error) {
+                        status("Model loading failed","Waymark will retry on the next scan.");
+                    }
+                });
                 Point size = screenSize();
                 worker.post(() -> {
                     try {
@@ -178,6 +186,7 @@ public final class GuideService extends Service implements Capture.Listener {
 
     @Override public void submit(Frame frame) {
         if (ending.get()) return;
+        long started=SystemClock.elapsedRealtime();
         status("Reading the scene", "Checking the view and signs on this phone…");
         inference.execute(() -> {
             try {
@@ -187,7 +196,8 @@ public final class GuideService extends Service implements Capture.Listener {
                 main.post(() -> {
                     if (ending.get()) return;
                     speak(result.speech);
-                    status(result.title,result.detail);
+                    double seconds=(SystemClock.elapsedRealtime()-started)/1000d;
+                    status(result.title,result.detail+String.format(Locale.US,"  ·  %.1f s",seconds));
                 });
             } catch (Exception | LinkageError error) {
                 status("Couldn’t analyze the view", "Restart sharing and try a clear street view.");

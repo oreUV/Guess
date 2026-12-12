@@ -77,6 +77,14 @@ final class World {
         return scores;
     }
 
+    private static final String[][] LETTERS={
+        {"řůě","CZ"},{"ľĺŕô","SK"},{"őű","HU"},{"łśźżń","PL"},{"ģķļņ","LV"},
+        {"ėįų","LT"},{"õ","EE PT BR"},{"āēī","LV"},{"ąę","LT PL"},
+        {"čšž","HR CZ SK SI RS LT LV"},{"șț","RO"},{"ëç","AL FR"},
+        {"ğış","TR"},{"ơưệộầẩế","VN"},{"ã","PT BR"},{"ß","DE AT"},
+        {"ñ","ES MX CO PE CL AR PH"},{"ćđ","HR RS BA VN"}
+    };
+
     private final class Evidence {
         final float[] text=new float[names.size()], context=new float[names.size()];
         final String[] sign=new String[names.size()], feature=new String[names.size()];
@@ -87,14 +95,48 @@ final class World {
                 sign[country]=hint;
             }
         }
+        void script(String lower) {
+            // Keep diacritics until after this pass. Common letters and short
+            // partial readings aren't enough to determine a country.
+            if (lower.length()<3) return;
+            if (lower.matches(".*[\u0400-\u04ff]{3,}.*")) {
+                for (String code:"RU UA KG MN RS BG KZ".split(" ")) add(codes.get(code),.7f,"Cyrillic");
+                if (lower.matches(".*[їєґі].*")) add(codes.get("UA"),2.3f,"Ukrainian lettering");
+                if (lower.matches(".*[ђћљњџ].*")) add(codes.get("RS"),2.3f,"Serbian lettering");
+                if (lower.matches(".*[өү].*")) {
+                    add(codes.get("MN"),1.3f,"Cyrillic with Ө or Ү");
+                    add(codes.get("KG"),1.3f,"Cyrillic with Ө or Ү");
+                }
+                if (lower.matches(".*[ыэё].*")) add(codes.get("RU"),1.1f,"Cyrillic with Ы, Э or Ё");
+                if (lower.matches(".*(київ|львів|україна|вулиця).*")) add(codes.get("UA"),3.2f,"Ukrainian sign");
+                if (lower.matches(".*(бишкек|кыргызстан).*")) add(codes.get("KG"),3.2f,"Kyrgyz sign");
+                if (lower.matches(".*(улаанбаатар|монгол).*")) add(codes.get("MN"),3.2f,"Mongolian sign");
+                if (lower.matches(".*(софия|българия|пловдив).*")) add(codes.get("BG"),3.2f,"Bulgarian sign");
+                if (lower.matches(".*(београд|србија|излаз).*")) add(codes.get("RS"),3.2f,"Serbian sign");
+                if (lower.matches(".*(россия|область|улица).*")) add(codes.get("RU"),1.55f,"Russian wording");
+            }
+            for (String[] row:LETTERS) {
+                for (int j=0;j<row[0].length();j++) {
+                    char ch=row[0].charAt(j);
+                    if (lower.indexOf(ch)<0) continue;
+                    for (String code:row[1].split(" ")) add(codes.get(code),row[1].length()==2?1.55f:.65f,
+                            "Lettering · "+ch);
+                    break;
+                }
+            }
+        }
+
         void read(String raw) {
             String lower=raw.toLowerCase(Locale.ROOT);
+            script(lower);
             Matcher matcher=DOMAIN.matcher(lower);
             while (matcher.find()) {
                 String suffix=matcher.group(1);
                 Integer id=domains.get(suffix);
-                if (id!=null && !"ai io me tv co ly to cc".contains(suffix))
-                    add(id,3.8f,"."+suffix+" domain");
+                if (id!=null) {
+                    boolean shared="ai io me tv co ly to cc".contains(suffix);
+                    add(id,shared?.6f:3.8f,"."+suffix+" domain");
+                }
             }
             matcher=PHONE.matcher(raw);
             while (matcher.find()) {
@@ -119,25 +161,37 @@ final class World {
             }
         }
         void inspect(float[] sim) {
-            int start=names.size(),peak=start;
+            int start=names.size();
             float neutral=-1;
+            Map<String,Integer> peaks=new HashMap<>();
             for (int i=start;i<sim.length;i++) {
-                if (sim[i]>sim[peak]) peak=i;
-                if (clues.get(i-start).candidates.length==0) neutral=Math.max(neutral,sim[i]);
+                Rule r=clues.get(i-start);
+                if (r.candidates.length==0) neutral=Math.max(neutral,sim[i]);
+                else if (!peaks.containsKey(r.group) || sim[i]>sim[peaks.get(r.group)]) peaks.put(r.group,i);
             }
-            Rule rule=clues.get(peak-start);
-            if (rule.candidates.length==0) return;
-            float margin=sim[peak]-neutral;
-            boolean animal=rule.group.equals("animal");
-            boolean road=rule.group.equals("road");
-            // Reject weak matches, especially animals on otherwise empty roads.
-            if (sim[peak]<(animal?.27f:.25f) || margin<(animal?.026f:road?.013f:.016f)) return;
-            float strength=animal?2.45f:road?1.25f:.85f;
-            if (rule.candidates.length==1) strength+=.9f;
-            for (int id:rule.candidates) {
-                context[id]=strength;
-                feature[id]=rule.label;
+            // One vote per family. Fine details in blurred panoramas are weak
+            // hints. Correlated cues cannot accumulate without bound.
+            float[] strongest=new float[names.size()];
+            for (int peak:peaks.values()) {
+                Rule r=clues.get(peak-start);
+                float margin=sim[peak]-neutral;
+                boolean animal=r.group.equals("animal");
+                boolean road=r.group.equals("road");
+                boolean terrain=r.group.equals("landscape");
+                float minimum=animal?.27f:(road||terrain)?.25f:.265f;
+                float lead=animal?.026f:road?.013f:terrain?.016f:.025f;
+                if (sim[peak]<minimum || margin<lead) continue;
+                float strength=animal?2.45f:road?1.05f:terrain?.8f:.52f;
+                if (r.candidates.length==1) strength+=animal?.9f:.3f;
+                for (int id:r.candidates) {
+                    if (strength>strongest[id]) {
+                        strongest[id]=strength;
+                        feature[id]=r.label;
+                    }
+                    context[id]+=strength;
+                }
             }
+            for (int i=0;i<context.length;i++) context[i]=Math.min(context[i],strongest[i]+.45f);
         }
     }
 

@@ -9,7 +9,7 @@ import java.awt.image.BufferedImage;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.imageio.ImageIO;
 
-/** Desktop smoke test that exercises all four packaged models with ONNX Runtime Java. */
+/** Desktop smoke test that exercises all five packaged models with ONNX Runtime Java. */
 public class CheckModels {
     private static Frame frame(BufferedImage im) {
         int w=im.getWidth(),h=im.getHeight();
@@ -44,6 +44,28 @@ public class CheckModels {
             result=vision.analyze(f,stop);
             System.out.println(result.title+" / "+result.detail);
             if (!result.title.equals("United States")) throw new AssertionError("Route sign lookup failed");
+            String[][] targets={
+                {"MENDOZA","Mendoza, Argentina","Cuyo"},
+                {"CANCUN","Cancún, Mexico","Yucatán"},
+                {"SURABAYA","Surabaya, Indonesia","Java"},
+                {"ИРКУТСК","Irkutsk, Russia","Baikal"},
+                {"КАЗАНЬ","Kazan, Russia","Volga"}
+            };
+            int failures=0;
+            for (String[] target:targets) {
+                canvas=sign.createGraphics();
+                canvas.setColor(new Color(14,77,128));
+                canvas.fillRect(0,0,1100,640);
+                canvas.setFont(new Font("SansSerif",Font.BOLD,90));
+                canvas.setColor(Color.WHITE);
+                canvas.drawString(target[0],150,300);
+                canvas.dispose();
+                f=frame(sign);
+                result=vision.analyze(f,stop);
+                System.out.println(target[0]+" => "+vision.readSigns(f,stop)+" / "+result.title+" / "+result.detail);
+                if (!result.title.equals(target[1]) || !result.detail.contains(target[2])) failures++;
+            }
+            if (failures>0) throw new AssertionError(failures+" regional checks failed");
             for (int i=1;i<args.length;i++) {
                 f=frame(ImageIO.read(new File(args[i])));
                 result=vision.analyze(f,stop);

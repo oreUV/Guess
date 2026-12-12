@@ -43,7 +43,7 @@ final class Capture extends MediaProjection.Callback {
     void begin(int w, int h) {
         projection.registerCallback(this, handler);
         resize(w, h);
-        startAt = now() + 4500;
+        startAt = now() + 2500;
         handler.post(this::poll);
     }
 
@@ -91,8 +91,8 @@ final class Capture extends MediaProjection.Callback {
 
     void request() {
         if (busy || closed) return;
-        manualAt = now() + 2800;
-        listener.status("Scanning in 3 seconds", "Close the notification shade and show the game.");
+        manualAt = now() + 1800;
+        listener.status("Scanning in 2 seconds", "Close the notification shade and show the game.");
     }
 
     void finished() { busy = false; }
@@ -124,7 +124,7 @@ final class Capture extends MediaProjection.Callback {
             listener.stopped();
             return;
         }
-        handler.postDelayed(this::poll, 500);
+        handler.postDelayed(this::poll, 350);
     }
 
     private void copy(Image image) {

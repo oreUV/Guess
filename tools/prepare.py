@@ -38,3 +38,12 @@ v=np.asarray(vectors,dtype='>f4')
 assert np.isfinite(v).all()
 v.tofile(assets/'vectors.bin')
 print(len(country),v.shape)
+
+# Two complementary descriptions per region. The phone reuses the scene embeddings.
+regions=[]
+for line in (assets/'regions.tsv').read_text(encoding='utf8').splitlines():
+    fields=line.split('|')
+    assert len(fields)==6 and fields[0] in labels
+    for x in fields[4:]:
+        regions.append(encode([x,'a photo of '+x,'a street view with '+x]))
+np.asarray(regions,dtype='>f4').tofile(assets/'regions.bin')
