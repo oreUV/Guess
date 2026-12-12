@@ -3,6 +3,7 @@ package app.waymark;
 import android.os.Handler;
 import android.os.SystemClock;
 import java.util.function.Consumer;
+import java.util.function.BooleanSupplier;
 
 /** Main thread only. Speak the first result immediately, then space out faster
  * results without accumulating a backlog when inference or TTS starts late. */
@@ -13,6 +14,7 @@ final class SpeechTimer {
     private boolean ready;
     private long next;
     private String latest;
+    private BooleanSupplier currentView;
 
     SpeechTimer(Handler handler,Consumer<String> output) {
         this.handler=handler;
@@ -25,6 +27,11 @@ final class SpeechTimer {
     }
 
     void offer(String message,boolean automatic) {
+        offer(message,automatic,() -> true);
+    }
+
+    void offer(String message,boolean automatic,BooleanSupplier valid) {
+        currentView=valid;
         handler.removeCallbacks(deliver);
         latest=message.isEmpty() ? null : message;
         if (latest==null || !ready) return;
@@ -43,6 +50,7 @@ final class SpeechTimer {
         if (latest==null) return;
         String message=latest;
         latest=null;
+        if (!currentView.getAsBoolean()) return;
         next=SystemClock.elapsedRealtime()+SceneGate.INTERVAL;
         output.accept(message);
     }

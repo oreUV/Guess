@@ -20,6 +20,20 @@ final class Estimate {
         return strongOnly && !strong ? "" : speech;
     }
 
+    static Estimate place(String name,String country,String code,String region,
+                          String detail,String extra) {
+        String title=name.equals(country) ? country : name+", "+country;
+        String location=region.isEmpty() ? name : name+", "+region;
+        if (!code.equals("-")) {
+            String area=Directions.area(country,code);
+            if (name.equalsIgnoreCase(area) || name.equals(country)) location=area;
+            else if (region.equalsIgnoreCase(area)) location=name+", in "+area;
+            else location+=", in "+area;
+            detail+="  ·  "+area;
+        } else if (!name.equals(country)) location+=", "+country;
+        return new Estimate(title,detail,"Possibly "+location+"."+extra);
+    }
+
     static Estimate cancelled() { return new Estimate("","",""); }
 
     static Estimate country(String name,float score) {

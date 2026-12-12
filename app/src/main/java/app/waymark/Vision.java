@@ -22,12 +22,14 @@ final class Vision implements AutoCloseable {
     private final Gazetteer places;
     private final World world;
     private final Regions regions;
+    private final Directions directions;
 
     Vision(Assets files) throws Exception {
         labels = lines(files,"labels.txt");
         alphabet = lines(files,"characters.txt");
         cyrillicAlphabet = lines(files,"cyrillic.txt");
         regions = new Regions(files);
+        directions = new Directions(files,labels);
         places = new Gazetteer(files);
         world = new World(files,labels);
         try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
@@ -101,8 +103,21 @@ final class Vision implements AutoCloseable {
         }
     }
 
+    static boolean needsRecheck(float[] scores) {
+        for (float score:scores) if (score>.95f) return false;
+        return true;
+    }
+
+    static void blend(float[] scores,float[] inset) {
+        for (int i=0;i<scores.length;i++) scores[i]=(scores[i]+inset[i])*.5f;
+    }
+
     View inspect(Frame frame,AtomicBoolean stopped) throws OrtException {
         float[] scores=run(country,frame,frame.street(),384,384);
+        // A different aspect ratio and less edge UI. Average probabilities
+        // so conflicting predictions lose confidence without a majority vote.
+        if (!stopped.get() && needsRecheck(scores))
+            blend(scores,run(country,frame,frame.inset(),384,320));
         if (stopped.get()) return null;
         float[] wide=run(visual,frame,frame.street(),224,224);
         float[] center=run(visual,frame,frame.center(),224,224);
@@ -115,7 +130,12 @@ final class Vision implements AutoCloseable {
     }
 
     Estimate analyze(Frame frame,AtomicBoolean stopped,Round round,boolean add) throws OrtException {
-        View view=inspect(frame,stopped);
+        return analyzeContent(frame.content(),stopped,round,add);
+    }
+
+    Estimate analyzeContent(Frame content,AtomicBoolean stopped,Round round,boolean add) throws OrtException {
+        if (content==null) return new Estimate("Waiting for a street view","Show a clear panorama.","");
+        View view=inspect(content,stopped);
         if (view==null || stopped.get()) return Estimate.cancelled();
         return resolve(round.accept(view,add));
     }
@@ -161,9 +181,18 @@ final class Vision implements AutoCloseable {
         int index=labels.indexOf(guess.country);
         boolean strong=index>=0 && view.scores[index]>=.80f && guess.support>=.7f &&
                 (result.title.equals(guess.country) || result.title.endsWith(", "+guess.country));
+        // A direction is a second, independent guess. It must never raise the
+        // country score, change the title, or override a sign or regional match.
+        if (strong) result=directions.scene(result,guess.country,view.wide,view.center);
+        if (result.title.equals("United States") && guess.country.equals(result.title)) {
+            String code=World.corridor(view.signs);
+            if (code!=null) result=Estimate.place(result.title,guess.country,code,"","Interstate route","");
+        }
         String detail=result.detail;
         if (detail.endsWith("No clear city sign")) detail="No clear city sign";
         if (detail.startsWith("Tentative guess  ·  ")) detail=detail.substring("Tentative guess  ·  ".length());
+        if (result.title.equals(guess.country) && guess.support<.25f)
+            return new Estimate(result.title,"Weak match  ·  Try Add view or zoom in on a sign","");
         String prefix=strong?"Strong country match":"Tentative";
         return new Estimate(result.title,prefix+"  ·  "+detail,result.speech,strong);
     }

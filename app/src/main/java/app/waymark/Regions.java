@@ -21,7 +21,7 @@ final class Regions {
     }
 
     static final class Zone {
-        final String country,name,hint;
+        final String country,name,hint,direction;
         final Map<String,String> places=new LinkedHashMap<>();
         final float[][] vectors=new float[2][DIM];
 
@@ -30,6 +30,7 @@ final class Regions {
             country=f[0];
             name=f[1];
             hint=f[3];
+            direction=f[6];
             for (String city:f[2].split(";")) {
                 String[] aliases=city.split("=");
                 for (String alias:aliases) places.put(normal(alias),aliases[0]);
@@ -116,20 +117,19 @@ final class Regions {
         if (hit!=null) {
             Zone z=hit.zone;
             String city=hit.place;
-            Estimate reference=places.estimate(z.country,1f,Collections.singletonList(city));
+            String landmark=places.landmark(city,z.country);
             String detail="Region · "+z.name;
-            String speech="Possibly "+city+", "+z.name+", "+z.country+".";
-            if (reference.detail.startsWith("City landmark") && reference.title.equals(city+", "+z.country)) {
-                detail+="  ·  "+reference.detail;
-                speech+=" A city landmark is "+reference.detail.substring("City landmark · ".length())+".";
+            String extra="";
+            if (landmark!=null) {
+                detail+="  ·  City landmark · "+landmark;
+                extra=" A city landmark is "+landmark+".";
             }
-            return new Estimate(city+", "+z.country,detail,speech);
+            return Estimate.place(city,z.country,z.direction,z.name,detail,extra);
         }
         if (prior.speech.isEmpty() || !prior.title.endsWith(country)) return prior;
         if (prior.title.equals(country) && guess.support>=.6f) {
             Zone z=landscape(country,wide,center);
-            if (z!=null) return new Estimate(z.name+", "+country,"Terrain guess · "+z.hint,
-                    "Possibly "+z.name+", "+country+".");
+            if (z!=null) return Estimate.place(z.name,country,z.direction,"","Terrain guess · "+z.hint,"");
         }
         if (guess.reason==null) return prior;
         String body=prior.title.equals(country)?"Clue · "+guess.reason:prior.detail+"  ·  "+guess.reason;

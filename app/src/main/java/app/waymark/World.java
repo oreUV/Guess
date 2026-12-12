@@ -17,7 +17,29 @@ final class World {
     private final float[][] vectors;
     private static final Pattern DOMAIN=Pattern.compile("(?i)\\b[a-z0-9-]{2,}\\.([a-z]{2})(?![a-z0-9.])");
     private static final Pattern PHONE=Pattern.compile("(?<!\\d)\\+\\s*((?:\\d[ ()-]*){7,15})");
-    private static final Pattern INTERSTATE=Pattern.compile("(?i)\\b(?:interstate|i[- ])\\s*\\d{1,3}\\b");
+    private static final Pattern INTERSTATE=Pattern.compile("(?i)\\b(?:interstate[- ]?|i[- ])\\s*(\\d{1,3})\\b");
+
+    // Only long routes confined to a broad part of the US. Never infer a city
+    // from a route number, or speak one side when two corridors disagree.
+    static String corridor(List<String> signs) {
+        String code=null;
+        for (String sign:signs) {
+            Matcher match=INTERSTATE.matcher(sign);
+            while (match.find()) {
+                String area;
+                switch(match.group(1)) {
+                    case "5": case "15": area="W"; break;
+                    case "81": case "95": area="E"; break;
+                    case "10": case "20": area="S"; break;
+                    case "90": case "94": area="N"; break;
+                    default: continue;
+                }
+                if (code!=null && !code.equals(area)) return null;
+                code=area;
+            }
+        }
+        return code;
+    }
     private static final Pattern BR_HIGHWAY=Pattern.compile("(?i)\\bBR[- ]?\\d{3}\\b");
     private static final Pattern NZ_ROUTE=Pattern.compile("(?i)\\b(?:state highway|SH) *\\d{1,3}\\b");
 

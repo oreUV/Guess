@@ -177,4 +177,38 @@ public class ScreenTest {
         strong.performClick();
         assertTrue(activity.getSharedPreferences("guide",0).getBoolean("strong",false));
     }
+
+    @Test public void swipeCancelsQueuedSpeech() {
+        java.util.List<String> calls=new java.util.ArrayList<>();
+        SpeechTimer timer=new SpeechTimer(new android.os.Handler(Looper.getMainLooper()),calls::add);
+        SceneGate gate=new SceneGate();
+        gate.observe(new int[]{0,0xffffff},0);
+        timer.ready();
+        timer.offer("First",true);
+        timer.offer("Old scene",true,gate.submitted(10));
+        gate.observe(new int[]{0xffffff,0},500);
+        shadowOf(Looper.getMainLooper()).idleFor(11,java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals(java.util.Collections.singletonList("First"),calls);
+    }
+
+    @Test public void previewUsesPrimaryCropAndClearsAtStop() {
+        GuideService service=Robolectric.buildService(GuideService.class).create().get();
+        MainActivity activity=Robolectric.buildActivity(MainActivity.class).setup().get();
+        int[] rgb=new int[100*200];
+        rgb[44*100]=0xff2255aa;
+        Bitmap bitmap=GuideService.thumbnail(new Frame(rgb,100,200));
+        assertEquals(112,bitmap.getHeight());
+        assertEquals(0xff2255aa,bitmap.getPixel(0,0));
+        GuideService.preview=bitmap;
+        GuideService.running=true;
+        GuideService.observer.run();
+        android.widget.ImageView preview=activity.findViewById(android.R.id.content)
+                .findViewWithTag("lastScan");
+        assertEquals(View.VISIBLE,preview.getVisibility());
+        assertNotNull(preview.getDrawable());
+        service.onDestroy();
+        assertNull(GuideService.preview);
+        assertNull(preview.getDrawable());
+        assertEquals(View.GONE,preview.getVisibility());
+    }
 }

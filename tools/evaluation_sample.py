@@ -1,4 +1,4 @@
-"""Prepare two desktop evaluation manifests from local Parquet shards.
+"""Prepare desktop evaluation manifests from local Parquet shards.
 
 Usage: python tools/evaluation_sample.py OUTPUT OLD_TEST_GLOB TEST_0 TEST_1 MULTI
 Requires DuckDB and Pillow. Keep OUTPUT outside the source tree. Images and
@@ -42,7 +42,7 @@ def main(output, old_test, first, second, multi):
     if len(old) != 400:
         raise ValueError("Expected all 400 old development images")
     seen = {digest(data) for data, in old}
-    singles = []
+    singles, extra = [], []
     for shard in [first, second]:
         rows = con.execute("""SELECT label, image.bytes FROM read_parquet(?)
             ORDER BY sha256(image.bytes) LIMIT 900""", [shard]).fetchall()
@@ -50,12 +50,14 @@ def main(output, old_test, first, second, multi):
         for country, data in rows:
             if digest(data) not in seen:
                 chosen.append((country, [data]))
-            if len(chosen) == 200:
+            if len(chosen) == 250:
                 break
-        if len(chosen) != 200:
+        if len(chosen) != 250:
             raise ValueError("Not enough new test images")
-        singles.extend(chosen)
+        singles.extend(chosen[:200])
+        extra.extend(chosen[200:])
     manifest(output, "single", singles)
+    manifest(output, "extra", extra)
     groups = con.execute("""SELECT country_code, panoid, count(*) FROM read_parquet(?)
         GROUP BY 1, 2 ORDER BY sha256(panoid)""", [multi]).fetchall()
     chosen = [(codes[code], key) for code, key, n in groups

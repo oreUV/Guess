@@ -5,6 +5,8 @@ import android.content.*;
 import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import android.graphics.Point;
+import android.graphics.Bitmap;
+import java.util.function.BooleanSupplier;
 import android.graphics.Rect;
 import android.media.AudioAttributes;
 import android.media.projection.MediaProjection;
@@ -23,6 +25,7 @@ public final class GuideService extends Service implements Capture.Listener {
     private static final int ID = 41;
     // Main-thread only. Never persist the location or a screenshot.
     static boolean running;
+    static Bitmap preview;
     static String title = "", detail = "";
     static Runnable observer;
 
@@ -204,7 +207,15 @@ public final class GuideService extends Service implements Capture.Listener {
         });
     }
 
-    @Override public void submit(Frame frame,boolean add,boolean automaticScan) {
+    static Bitmap thumbnail(Frame frame) {
+        if (frame==null) return null;
+        Frame.Box crop=frame.street();
+        int width=Math.min(480,crop.width());
+        int height=Math.max(1,width*crop.height()/crop.width());
+        return Bitmap.createBitmap(frame.thumbnail(crop,width,height),width,height,Bitmap.Config.ARGB_8888);
+    }
+
+    @Override public void submit(Frame frame,boolean add,boolean automaticScan,BooleanSupplier valid) {
         if (ending.get()) return;
         long started=SystemClock.elapsedRealtime();
         status("Reading the scene", "Checking the view and signs on this phone…");
@@ -212,20 +223,29 @@ public final class GuideService extends Service implements Capture.Listener {
             try {
                 if (ending.get()) return;
                 if (vision == null) vision = new Vision(name -> getAssets().open(name));
-                Estimate result = vision.analyze(frame,ending,round,add);
+                Frame content=frame.content();
+                Estimate result=vision.analyzeContent(content,ending,round,add);
+                Bitmap snapshot=thumbnail(content);
                 int views=round.size();
                 main.post(() -> {
                     if (ending.get()) return;
-                    if (voice!=null && !voiceFailed) speech.offer(result.announcement(strongOnly),automaticScan);
+                    if (!valid.getAsBoolean()) {
+                        status("View changed","Hold the scene steady for the next scan.");
+                        worker.post(() -> capture.finished(true));
+                        return;
+                    }
+                    preview=snapshot;
+                    if (voice!=null && !voiceFailed)
+                        speech.offer(result.announcement(strongOnly),automaticScan,valid);
                     double seconds=(SystemClock.elapsedRealtime()-started)/1000d;
                     String count=views>1 ? views+" views  ·  " : "";
                     display(result.title,count+result.detail+String.format(Locale.US,"  ·  %.1f s",seconds),
                             views<4 && !result.title.equals("Waiting for a street view"));
+                    worker.post(() -> capture.finished(false));
                 });
             } catch (Exception | LinkageError error) {
                 status("Couldn’t analyze the view", "Restart sharing and try a clear street view.");
-            } finally {
-                if (!ending.get()) worker.post(capture::finished);
+                if (!ending.get()) worker.post(() -> capture.finished(false));
             }
         });
     }
@@ -251,6 +271,7 @@ public final class GuideService extends Service implements Capture.Listener {
         inference.shutdown();
         stopForeground(STOP_FOREGROUND_REMOVE);
         running = false;
+        preview=null;
         title = detail = "";
         changed();
         super.onDestroy();

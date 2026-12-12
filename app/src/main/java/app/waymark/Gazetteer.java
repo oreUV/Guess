@@ -8,9 +8,10 @@ import java.util.regex.Pattern;
 /** Resolves exact names in readable text. A city reference never proves proximity. */
 final class Gazetteer {
     private static final class City {
-        String name,country,reference;
+        String name,country,reference,direction;
         int population;
-        City(String name,String country,int population) {
+        City(String name,String country,int population,String direction) {
+            this.direction=direction;
             this.name=name;
             this.country=country;
             this.population=population;
@@ -34,7 +35,7 @@ final class Gazetteer {
     Gazetteer(Vision.Assets files) throws IOException {
         for (String line:Vision.lines(files,"cities.tsv")) {
             String[] f=line.split("\t");
-            add(f[0],new City(f[0],f[1],Integer.parseInt(f[2])));
+            add(f[0],new City(f[0],f[1],Integer.parseInt(f[2]),f[3]));
         }
         for (String line:Vision.lines(files,"landmarks.txt")) {
             String[] f=line.split("\\|");
@@ -42,7 +43,7 @@ final class Gazetteer {
             for (City candidate:cities.getOrDefault(normal(f[0]),Collections.emptyList()))
                 if (candidate.country.equals(f[1])) city=candidate;
             if (city==null) {
-                city=new City(f[0],f[1],0);
+                city=new City(f[0],f[1],0,landmarkDirection(f[0],f[1]));
                 add(f[0],city);
             }
             if (city.reference==null) city.reference=f[2];
@@ -54,6 +55,21 @@ final class Gazetteer {
         }
     }
 
+    // English landmark labels that differ from the GeoNames city key.
+    private static String landmarkDirection(String name,String country) {
+        switch(name+", "+country) {
+            case "Cologne, Germany": return "W";
+            case "Frankfurt, Germany": return "SW";
+            case "Seville, Spain": return "SW";
+            case "Bruges, Belgium": return "NW";
+            case "Zurich, Switzerland": return "N";
+            case "Quebec City, Canada": return "E";
+            case "New York, United States": return "NE";
+            case "Washington DC, United States": return "E";
+            default: return "-";
+        }
+    }
+
     private void add(String label,City c) {
         cities.computeIfAbsent(normal(label),k->new ArrayList<>()).add(c);
     }
@@ -61,6 +77,12 @@ final class Gazetteer {
     static String normal(String text) {
         String plain=Normalizer.normalize(text,Normalizer.Form.NFD).toLowerCase(Locale.ROOT);
         return GAPS.matcher(MARKS.matcher(plain).replaceAll("")).replaceAll(" ").trim();
+    }
+
+    String landmark(String name,String country) {
+        for (City c:cities.getOrDefault(normal(name),Collections.emptyList()))
+            if (c.country.equals(country) && c.reference!=null) return c.reference;
+        return null;
     }
 
     Estimate estimate(String visual,float probability,List<String> signs) {
@@ -100,13 +122,11 @@ final class Gazetteer {
         }
         if (named!=null) chosen=named.city;
         if (chosen==null) return Estimate.country(visual,probability);
-        String where=chosen.name.equals(chosen.country) ? chosen.name : chosen.name+", "+chosen.country;
         String site=named==null ? chosen.reference : named.name;
         String hint=named!=null ? "Sign mentions "+site :
                 site!=null ? "City landmark · "+site : "Possible city from sign";
-        String spoken="Possibly "+where+".";
-        if (named!=null) spoken+=" The sign mentions "+site+".";
-        else if (site!=null) spoken+=" A city landmark is "+site+".";
-        return new Estimate(where,hint,spoken);
+        String extra=named!=null ? " The sign mentions "+site+"." :
+                site!=null ? " A city landmark is "+site+"." : "";
+        return Estimate.place(chosen.name,chosen.country,chosen.direction,"",hint,extra);
     }
 }

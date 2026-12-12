@@ -1,4 +1,4 @@
-Waymark 5.1 • Offline edition
+Waymark 5.2 • Offline edition
 
 Country model
 Simon Kotchou, DINOv3 ConvNeXt-Small for GeoGuessr Country Classification
@@ -36,7 +36,7 @@ See ORT-LICENSE and ORT-notices.
 GeoNames geographical database. CC BY 4.0, see by.
 https://www.geonames.org/ • https://download.geonames.org/export/dump/
 cities15000.zip and countryInfo.txt reduced, normalized, deduplicated and sorted
-for an offline city lookup. No endorsement by the original authors is implied.
+for an offline city lookup. City coordinates are reduced to approximate sectors. No endorsement by the original authors is implied.
 
 Global visual clues
 TinyCLIP, Microsoft Corporation, MIT (see TinyCLIP-MIT.txt).

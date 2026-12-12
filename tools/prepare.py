@@ -43,7 +43,25 @@ print(len(country),v.shape)
 regions=[]
 for line in (assets/'regions.tsv').read_text(encoding='utf8').splitlines():
     fields=line.split('|')
-    assert len(fields)==6 and fields[0] in labels
-    for x in fields[4:]:
+    assert len(fields)==7 and fields[0] in labels
+    for x in fields[4:6]:
         regions.append(encode([x,'a photo of '+x,'a street view with '+x]))
 np.asarray(regions,dtype='>f4').tofile(assets/'regions.bin')
+
+# Match the two existing scene embeddings against each country's sectors.
+# Each prototype uses a country-specific description and two generic variants.
+directions=[]
+covered=set()
+for row in (assets/'directions.tsv').read_text(encoding='utf8').splitlines():
+    name,*sectors=row.split('|')
+    assert name not in covered and name in {v[0] for v in country.values()}
+    covered.add(name)
+    for sector in sectors:
+        code,text=sector.split(':',1)
+        assert code in 'N S E W NE NW SE SW C'.split()
+        directions.append(encode([text,'a photo of '+text,'a street view of '+text+' in '+name]))
+assert set(labels)<=covered
+direction_vectors=np.asarray(directions,dtype='>f4')
+assert np.isfinite(direction_vectors).all()
+direction_vectors.tofile(assets/'directions.bin')
+print(len(covered),direction_vectors.shape)

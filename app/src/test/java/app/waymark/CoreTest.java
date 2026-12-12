@@ -285,4 +285,129 @@ public class CoreTest {
         Estimate strong=new Estimate("Japan","Strong country match","Japan",true);
         assertEquals("Japan",strong.announcement(true));
     }
+
+    @Test public void placeDirectionsFollowTheResolvedCountry() {
+        Estimate a=places.estimate("Germany",.9f,Collections.singletonList("Eiffel Tower"));
+        assertTrue(a.speech.contains("northern France"));
+        assertTrue(a.speech.contains("Eiffel Tower"));
+        Estimate b=places.estimate("Australia",.9f,Collections.singletonList("Perth"));
+        assertTrue(b.speech.contains("western Australia"));
+        assertTrue(b.detail.contains("western Australia"));
+        Estimate c=places.estimate("United Kingdom",.8f,Collections.singletonList("London"));
+        assertTrue(c.speech.contains("the southeastern United Kingdom"));
+        assertTrue(places.estimate("Japan",1f,Collections.singletonList("Tokyo")).speech.contains("eastern Japan"));
+    }
+
+    @Test public void namedCityWinsOverLandscapeGuess() throws Exception {
+        Directions directions=new Directions(source,labels);
+        Estimate city=places.estimate("France",.9f,Collections.singletonList("Marseille"));
+        assertTrue(city.speech.contains("southern France"));
+        assertSame(city,directions.scene(city,"France",new float[512],new float[512]));
+        Estimate region=regions.resolve(places,new World.Guess("Russia",.9f,null),
+                Collections.singletonList("ИРКУТСК"),new float[512],new float[512]);
+        assertTrue(region.speech.contains("southeastern Russia"));
+        assertTrue(region.speech.contains("Baikal"));
+    }
+
+    @Test public void everyLockedCountryHasMatchingTerrainVectors() throws Exception {
+        Directions directions=new Directions(source,labels);
+        java.util.Set<String> covered=new java.util.HashSet<>();
+        try(java.io.DataInputStream data=new java.io.DataInputStream(
+                new java.io.BufferedInputStream(source.open("directions.bin")))) {
+            for(String row:Vision.lines(source,"directions.tsv")) {
+                String[] parts=row.split("[|]");
+                String country=parts[0];
+                assertTrue(covered.add(country));
+                for(int i=1;i<parts.length;i++) {
+                    float[] view=new float[512];
+                    for(int j=0;j<view.length;j++) view[j]=data.readFloat();
+                    Estimate guess=directions.scene(Estimate.country(country,1f),country,view,view);
+                    String code=parts[i].split(":")[0];
+                    String area=Directions.area(country,code);
+                    assertEquals(country,guess.title);
+                    assertTrue(area,guess.detail.contains(area));
+                    assertTrue(area,guess.speech.contains(area));
+                }
+            }
+            assertEquals(-1,data.read());
+        }
+        assertTrue(covered.containsAll(labels));
+    }
+
+    @Test public void noDirectionFromBlankOrUnsupportedViews() throws Exception {
+        Directions directions=new Directions(source,labels);
+        float[] blank=new float[512];
+        Estimate country=Estimate.country("France",.9f);
+        assertSame(country,directions.scene(country,"France",blank,blank));
+        Estimate other=Estimate.country("Iceland",.9f);
+        assertSame(other,directions.scene(other,"Iceland",blank,blank));
+        Estimate menu=places.estimate("France",1f,Collections.singletonList("Next round"));
+        assertEquals("",directions.scene(menu,"France",blank,blank).speech);
+    }
+
+    @Test public void portraitPhotoAboveCenterUsesActualPhotoPixels() {
+        int[] phone=new int[360*800];
+        int[] photo=new int[320*180];
+        java.util.Arrays.fill(phone,0xff101010);
+        for(int y=0;y<180;y++) for(int x=0;x<320;x++) {
+            int pixel=0xff007700+(x+y)%256;
+            phone[(y+64)*360+x+20]=photo[y*320+x]=pixel;
+        }
+        Frame visible=new Frame(phone,360,800).content();
+        assertEquals(320,visible.width);
+        assertEquals(180,visible.height);
+        assertArrayEquals(photo,visible.thumbnail(visible.street(),320,180));
+        assertArrayEquals(new Frame(photo,320,180).tensor(visible.full(),96,96,true,false),
+                visible.tensor(visible.street(),96,96,true,false),0f);
+        Frame.Box inset=visible.inset();
+        assertEquals(26,inset.left);
+        assertEquals(11,inset.top);
+        assertEquals(294,inset.right);
+        assertEquals(169,inset.bottom);
+        assertNull(new Frame(new int[360*800],360,800).content());
+    }
+
+    @Test public void invalidationIsPermanentAndRetryDoesNotWaitTenSeconds() {
+        SceneGate gate=new SceneGate();
+        gate.observe(a,100);
+        java.util.function.BooleanSupplier first=gate.submitted(100);
+        gate.observe(a,450);
+        assertTrue(first.getAsBoolean());
+        gate.observe(b,800);
+        gate.observe(a,1150);
+        assertFalse(first.getAsBoolean());
+        gate.retry(1200);
+        assertFalse(gate.ready(1549,false));
+        assertTrue(gate.ready(1550,false));
+        java.util.function.BooleanSupplier next=gate.submitted(1550);
+        gate.resetView();
+        assertFalse(next.getAsBoolean());
+    }
+
+    @Test public void conflictingInsetReducesConfidence() {
+        float[] scores={.92f,.08f};
+        assertTrue(Vision.needsRecheck(scores));
+        Vision.blend(scores,new float[]{.02f,.98f});
+        assertArrayEquals(new float[]{.47f,.53f},scores,.00001f);
+        assertFalse(Vision.needsRecheck(new float[]{.98f,.02f}));
+    }
+
+    @Test public void oppositeTerrainVotesDoNotInventADirection() throws Exception {
+        Directions directions=new Directions(source,labels);
+        try(java.io.DataInputStream data=new java.io.DataInputStream(
+                new java.io.BufferedInputStream(source.open("directions.bin")))) {
+            String country=Vision.lines(source,"directions.tsv").get(0).split("[|]")[0];
+            float[] one=new float[512],two=new float[512];
+            for(float[] v:new float[][]{one,two}) for(int j=0;j<v.length;j++) v[j]=data.readFloat();
+            Estimate prior=Estimate.country(country,1f);
+            assertSame(prior,directions.scene(prior,country,one,two));
+        }
+    }
+
+    @Test public void interstateCorridorsDoNotConflictOrMatchPartialNumbers() {
+        assertEquals("E",World.corridor(Collections.singletonList("INTERSTATE 95")));
+        assertEquals("W",World.corridor(Collections.singletonList("I-5 north")));
+        assertNull(World.corridor(Collections.singletonList("I-595")));
+        assertNull(World.corridor(Collections.singletonList("I-5 and I-10")));
+    }
 }

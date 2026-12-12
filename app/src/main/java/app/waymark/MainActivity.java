@@ -21,6 +21,7 @@ public final class MainActivity extends Activity {
             MUTED=0xffabc6c6, MINT=0xff91f1cc, PEACH=0xffffc187;
     private TextView status, heading, detail;
     private Button primary;
+    private ImageView preview;
     private LinearLayout options;
     private SharedPreferences prefs;
     private final Runnable update = this::refresh;
@@ -66,7 +67,15 @@ public final class MainActivity extends Activity {
         card.setBackground(round(PANEL,22));
         card.setClipToOutline(true);
         add(body,card,18);
-        card.addView(new Vista(this), MATCH_PARENT,
+        FrameLayout artwork=new FrameLayout(this);
+        artwork.addView(new Vista(this),MATCH_PARENT,MATCH_PARENT);
+        preview=new ImageView(this);
+        preview.setTag("lastScan");
+        preview.setContentDescription("Last street crop analyzed");
+        preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        preview.setBackgroundColor(INK);
+        artwork.addView(preview,MATCH_PARENT,MATCH_PARENT);
+        card.addView(artwork, MATCH_PARENT,
                 dp(Math.round((Math.min(540,getResources().getConfiguration().screenWidthDp)-40)*.417f)));
         LinearLayout info = column();
         info.setPadding(dp(19),dp(16),dp(19),dp(20));
@@ -91,7 +100,7 @@ public final class MainActivity extends Activity {
         LinearLayout engine = settingRow();
         LinearLayout labels = column();
         labels.addView(text("Offline recognition",16,TEXT,true));
-        add(labels,text("237 countries and territories",13,MUTED,false),2);
+        add(labels,text("55 country labels · 237 profiles",13,MUTED,false),2);
         engine.addView(labels,new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
         engine.addView(text("Offline",13,MINT,true));
 
@@ -183,16 +192,20 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onPause() {
         if (GuideService.observer == update) GuideService.observer = null;
+        preview.setImageDrawable(null);
         super.onPause();
     }
     private void refresh() {
         boolean live = GuideService.running;
+        preview.setImageDrawable(live && GuideService.preview!=null
+                ? new BitmapDrawable(getResources(),GuideService.preview) : null);
+        preview.setVisibility(live && GuideService.preview!=null ? View.VISIBLE : View.GONE);
         status.setText(live ? "●  Live" : "Idle");
         status.setTextColor(live ? MINT : MUTED);
         status.setBackground(round(live ? 0xff18483f : PANEL,22));
         heading.setText(live ? GuideService.title : "Screen guide");
         detail.setText(live ? GuideService.detail :
-                "Get a guess every 10 seconds in automatic mode. Tap Add view before turning to combine angles.");
+                "Hear guesses like “southern France” when clues agree. Tap the notification to see the last scan.");
         primary.setText(live ? "Stop sharing" : "Start sharing");
         primary.setBackground(new RippleDrawable(ColorStateList.valueOf(0x26091c21),
                 round(live ? PEACH : MINT,18),null));
@@ -232,7 +245,7 @@ public final class MainActivity extends Activity {
                 ? "Scanning starts when the game is visible and repeats every 10 seconds, even on the same view."
                 : "Use Scan or Add view in the notification to capture a frame.";
         new AlertDialog.Builder(this).setTitle("Share the game screen")
-                .setMessage(mode + " Recognition runs on your phone. No images are uploaded.\n\n"
+                .setMessage(mode + " Recognition runs on your phone. The latest crop stays in memory until you stop. No images are uploaded.\n\n"
                         + "Select GeoGuessr alone if offered. Full-screen sharing can include messages, "
                         + "notifications and other apps. Stop sharing before switching away.")
                 .setNegativeButton("Cancel",null)

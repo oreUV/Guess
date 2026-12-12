@@ -12,12 +12,13 @@ import android.os.SystemClock;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.IntBuffer;
+import java.util.function.BooleanSupplier;
 
 /** Confined to the capture thread. Owns one display for the entire consent session. */
 final class Capture extends MediaProjection.Callback {
     interface Listener {
         void status(String title, String body);
-        void submit(Frame scene,boolean add,boolean automaticScan);
+        void submit(Frame scene,boolean add,boolean automaticScan,BooleanSupplier currentView);
         void stopped();
     }
 
@@ -100,7 +101,10 @@ final class Capture extends MediaProjection.Callback {
         listener.status("Turn to another angle","Stay in this round. Hold the new view steady for one second.");
     }
 
-    void finished() { busy = false; }
+    void finished(boolean retry) {
+        busy = false;
+        if (retry && automatic) gate.retry(now());
+    }
 
     private long now() { return SystemClock.elapsedRealtime(); }
 
@@ -111,7 +115,9 @@ final class Capture extends MediaProjection.Callback {
             try (Image image = reader.acquireLatestImage()) {
                 if (image != null && visible) {
                     copy(image);
-                    gate.observe(grid(current),time);
+                    Frame.Box area=new Frame(packed,current.getWidth(),current.getHeight()).bounds();
+                    if (area==null) gate.resetView();
+                    else gate.observe(grid(current,area),time);
                 }
             }
             boolean manual = manualAt != 0 && time >= manualAt;
@@ -120,9 +126,9 @@ final class Capture extends MediaProjection.Callback {
             if (!busy && current != null && (add || ((auto || manual) && gate.ready(time,manual)))) {
                 busy = true;
                 compareAt = 0;
-                gate.submitted(time);
+                BooleanSupplier valid=gate.submitted(time);
                 manualAt = 0;
-                listener.submit(new Frame(packed.clone(),current.getWidth(),current.getHeight()),add,auto);
+                listener.submit(new Frame(packed.clone(),current.getWidth(),current.getHeight()),add,auto,valid);
             } else if (compareAt!=0 && time>compareAt+12000) {
                 compareAt=0;
                 listener.status("No new angle","Tap Scan to start a fresh estimate.");
@@ -164,12 +170,12 @@ final class Capture extends MediaProjection.Callback {
         target.setPixels(argb,0,width,0,0,width,height);
     }
 
-    private static int[] grid(Bitmap bitmap) {
+    private static int[] grid(Bitmap bitmap,Frame.Box area) {
         int[] data = new int[24 * 16];
         for (int y=0; y<16; y++) {
             for (int x=0; x<24; x++) {
-                int px = (int)(bitmap.getWidth() * (0.08 + 0.84 * x / 23));
-                int py = (int)(bitmap.getHeight() * (0.16 + 0.65 * y / 15));
+                int px = area.left + (int)(area.width() * (0.08 + 0.84 * x / 23));
+                int py = area.top + (int)(area.height() * (0.16 + 0.65 * y / 15));
                 data[y*24+x] = bitmap.getPixel(px,py);
             }
         }

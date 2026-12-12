@@ -6,12 +6,30 @@ final class SceneGate {
     private int[] anchor, submitted;
     private long stableSince, nextAuto;
 
-    void resetView() { anchor = null; }
+    private volatile long revision;
+    private boolean pending;
+
+    void resetView() {
+        anchor=null;
+        invalidate();
+    }
+
+    private void invalidate() {
+        if (pending) revision++;
+        pending=false;
+    }
+
+    void retry(long now) {
+        nextAuto=now+350;
+    }
 
     void observe(int[] pixels, long now) {
         if (blank(pixels)) {
             resetView();
-        } else if (anchor == null || distance(anchor, pixels) > 12) {
+            return;
+        }
+        if (pending && distance(submitted,pixels)>=35) invalidate();
+        if (anchor == null || distance(anchor, pixels) > 12) {
             anchor = pixels;
             stableSince = now;
         }
@@ -31,9 +49,13 @@ final class SceneGate {
                 && distance(anchor,submitted)>=30;
     }
 
-    void submitted(long now) {
+    // Check again when inference ends and just before delayed audio starts.
+    java.util.function.BooleanSupplier submitted(long now) {
         submitted = anchor;
         nextAuto = now + INTERVAL;
+        pending=true;
+        long id=++revision;
+        return () -> revision==id;
     }
 
     private static boolean blank(int[] pixels) {
