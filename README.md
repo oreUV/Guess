@@ -29,7 +29,7 @@ The [DINOv3 ConvNeXt-Small country classifier](https://huggingface.co/Simon-Kotc
 
 **Strong country match** requires a classifier score of at least 0.80 for the final country, agreement with the location lookup and adequate support after combining clues. This threshold is a decision rule. It does not guarantee any particular accuracy or establish a city or landmark. A country outside the classifier’s 55 labels can appear as a tentative guess.
 
-**Spoken directions** describe where the place lies inside the country. They do not indicate which way the camera faces. A city or regional sign takes priority, as in “Possibly Marseille, in southern France.” The offline city table includes approximate areas for 30,372 entries in 155 countries and territories. A few long US Interstate routes give broad directional hints. If a country is strong but no sign locates it, the app compares two crops with [terrain descriptions](app/src/main/assets/directions.tsv). Both must favor the same area with a clear lead. On a square image the center crop spans three quarters of each side. Otherwise it can say only the country. A country lock does not imply a reliable region.
+**Spoken directions** describe where the place lies inside the country. They do not indicate which way the camera faces. A city or regional sign takes priority, as in “Possibly Marseille, in southern France.” The offline city table includes approximate areas for 30,372 entries in 155 countries and territories. A few long US Interstate routes give broad directional hints. If a country is strong but no sign locates it, the app compares two crops with [terrain descriptions](app/src/main/assets/directions.tsv). On a square image the center crop spans three quarters of each side. Unless both views favor the same area with a clear lead, the app sticks to the country. A country lock does not imply a reliable region.
 
 **Add view** averages log country scores across the linked angles, averages scene features and merges distinct sign readings. The app combines model features and recognized text. The preview shows only the last angle. Combining views of different rounds can spoil the result. The app cannot detect round boundaries reliably.
 
@@ -62,7 +62,20 @@ The [GeoGuessr test split](https://huggingface.co/datasets/marcelomoreno26/geogu
 
 These checks do not establish 80% overall accuracy. They measure only the country.
 
-The desktop smoke test checks eight synthetic signs, including Interstate 95, the Eiffel Tower, Marseille, Mendoza, Cancún, Surabaya, Иркутск and Казань. On three sample photos it also compared the result and exact speech for a landscape image against the same pixels placed near the top of a portrait screen with black margins.
+### Multiple angles
+
+All four rows use the same 50 [World StreetView 500k](https://huggingface.co/datasets/josefbednar/world-streetview-500k) locations in 22 countries. This harder sample shows why the results on the first dataset may not transfer to a particular phone or game mode.
+
+| Angles combined | Correct overall | Correct among strong results | Share with strong matches |
+|---|---|---|---|
+| 1 | 22/50 (44.00%) | 14/30 (46.67%) | 60.0% |
+| 2 | 22/50 (44.00%) | 13/17 (76.47%) | 34.0% |
+| 3 | 24/50 (48.00%) | 15/20 (75.00%) | 40.0% |
+| 4 | 23/50 (46.00%) | 13/16 (81.25%) | 32.0% |
+
+With the default speech settings on the first angle, 18 of the 50 estimates included a direction. Of those, 9 had the right country and 3 matched both country and compass area. The reference area uses the panorama coordinates and the coarse sectors in [cities.py](tools/cities.py). This small check is a reminder to treat terrain directions as rough hints. A readable place name is more useful.
+
+The desktop smoke test checks eight synthetic signs, including Interstate 95, the Eiffel Tower, Marseille, Mendoza, Cancún, Surabaya, Иркутск and Казань. Three sample landscape photos produced identical guesses and speech when tested with and without black margins in a simulated portrait layout.
 
 ## Build and verification
 
