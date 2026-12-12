@@ -1,21 +1,19 @@
-Waymark 4.0 • Offline edition
-This distribution includes a noncommercial foundation model. For personal, noncommercial use.
+Waymark 5.0 • Offline edition
 
 Country model
-Mario Sanjuan Cantó, GeoGuessr Country Classifier ConvNeXt V2 Tiny
-https://huggingface.co/Mario12345678/geoguessr-country-classifier-convnextv2
-The fine-tuning card declares Apache-2.0. The original config identifies the base
-weights as CC BY-NC 4.0. The latter restrictions are retained here.
-https://huggingface.co/timm/convnextv2_tiny.fcmae_ft_in22k_in1k
-https://github.com/facebookresearch/ConvNeXt-V2
+Simon Kotchou, DINOv3 ConvNeXt-Small for GeoGuessr Country Classification
+https://huggingface.co/Simon-Kotchou/dinov3-convnext-small-geoguessr-25k-384
+Revision fecb63224a4b91b931ab0bac1a4baa4682e206bf.
+Base model: facebook/dinov3-convnext-small-pretrain-lvd1689m
 Copyright Meta Platforms, Inc. and affiliates.
-Changes for this app: converted weights to ONNX and quantized selected weights
-per channel to signed 8-bit. Conversion source in tools/export.py.
-Original checkpoint SHA256 ab7be452abe9fd29a5fd3a9f97f34e67e4da1b360392c02d100f455ccbad24a3.
-See geoguessr-country-classifier-convnextv2.card, convlicense, bync and the Apache
-License 2.0 in paddlelicense. Training label names and test data reference:
-https://huggingface.co/datasets/moondream/geoguessr-countries-finetune
-No dataset photographs are included.
+The model and its derivatives are distributed under the included DINOv3 License.
+https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md
+Changes: exported to ONNX, with per-output-channel signed 8-bit weight storage
+for dense and non-depthwise convolutional layers. See tools/export.py.
+Original weights SHA-256 902f106a593d128a2ea70ef6499a51d5af212296d0d3e5623cbd08de8c0a8540.
+Training labels: https://huggingface.co/datasets/marcelomoreno26/geoguessr
+No street-view datasets are included. The ConvNeXt V2 card, convlicense and
+bync apply to earlier builds only. Version 5 replaces that model.
 
 Text detection and recognition
 PaddlePaddle authors and RapidOCR Authors, Apache License 2.0.

@@ -1,23 +1,28 @@
-# Waymark 4.0 • Free offline Android screen guide
+# Waymark 5.0 • Free offline Android screen guide
 
 Android 10 or newer. No account, subscription, API key or model download. The APK contains the models, city data and Android inference libraries. Waymark does not request internet, GPS or microphone permission. GeoGuessr still needs its own connection.
 
-[Download Waymark Free for Android](https://github.com/oreUV/Guess/raw/refs/heads/main/downloads/Waymark-Free.apk) · [View the app screen](preview.png)
+[Download Waymark Free for Android](https://github.com/oreUV/Guess/releases/download/v5.0/Waymark-5.apk) · [View the app screen](preview.png)
 
-APK SHA-256 `720ddda53eff5feae84ca64ba97b4bda5a086b4c9093edea7e29975a5e2f1a5a`
+APK SHA-256 `e19370f437519b411b6712ded24e3b7bb06ebd7e316635c7f5ebf03de28462ca`
 
 ## Use
 
-1. Install **Waymark-Free.apk**. It uses the original Waymark package and signing certificate, so Android can install it over the earlier 1.0, 2.0 or 3.0 APK. Waymark clears any old API key from its preferences on launch.
-2. Open a GeoGuessr round. In Waymark, leave **Spoken guesses** on and turn up media volume. Install an offline English voice in Android's text-to-speech settings if needed. Android's chosen speech service handles spoken text under its own settings.
+1. Install **Waymark-5.apk**. It uses the original Waymark package and signing certificate, so Android can install it over the earlier 1.0 through 4.0 APK. Waymark clears any old API key from its preferences on launch.
+2. Open a GeoGuessr round. In Waymark, leave **Spoken guesses** on and turn up media volume. **Strong matches only** is on by default. Tentative country guesses remain visible. Turn this setting off to hear tentative guesses too. Very weak guesses stay silent. Install an offline English voice in Android's text-to-speech settings if needed. Android's chosen speech service handles spoken text under its own settings.
 3. Tap **Start sharing**, allow notifications and approve Android screen capture. Share only GeoGuessr where offered. Full-screen sharing can include other apps, so stop before switching away. Protected windows may appear blank.
 4. Return to the panorama. Landscape orientation works best. Hold a wide view steady. Models start loading as soon as sharing begins. The first automatic capture can start after 2.5 seconds. It takes a changed view and about one second of stillness to trigger a scan. Automatic scans start at least five seconds apart. Blank and repeated views are skipped.
 5. Expand the silent notification for the latest estimate, **Scan** and **Stop**. To read a sign, center it, zoom until the letters are clear and tap **Scan**. Close the shade immediately. Capture starts about two seconds after the tap to give you time to get back to the game. Manual scans bypass the automatic interval. For manual-only use, turn off automatic scans before sharing.
-6. Tap **Stop** when finished. Turning the screen off also ends sharing. Waymark processes frames in memory. Android may retain results in notification history.
+6. To improve an estimate in the same round, tap **Add view** in the notification **before** turning. Close the shade and turn to a different direction, then hold still for a second. The app waits up to about 14 seconds for the angle to change and settle. You can combine up to four angles. The button expires 45 seconds after each result. Both **Scan** and a new automatic scan begin a fresh estimate.
+7. Tap **Stop** when finished. Turning the screen off also ends sharing. Waymark processes frames in memory. Android may retain results in notification history.
 
 ## What the estimate means
 
-Waymark compares a wide view and a center crop. It reads Latin text and checks prominent or uncertain signs with a second reader for Cyrillic. Other scripts can provide visual hints, but the app cannot transcribe them. It combines the [original street-view classifier](app/src/main/assets/labels.txt) with a [TinyCLIP](https://huggingface.co/wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M) model that compares the scene to descriptions of [237 countries and territories](app/src/main/assets/world.tsv). The original classifier has training labels for 55 countries. The wider list supplies candidates whose accuracy can vary substantially. A distinctive sign can change the result even when the original classifier gives another country a high score.
+The [DINOv3 ConvNeXt-Small country classifier](https://huggingface.co/Simon-Kotchou/dinov3-convnext-small-geoguessr-25k-384) evaluates a 384 × 384 view. It has [55 country labels](app/src/main/assets/labels.txt). A second model compares a wide view and a center crop. It reads Latin text and checks prominent or uncertain signs with a second reader for Cyrillic. Other scripts can provide visual hints, but the app cannot transcribe them. It also uses a [TinyCLIP](https://huggingface.co/wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M) model that compares the scene to descriptions of [237 countries and territories](app/src/main/assets/world.tsv). The wider list supplies candidates whose accuracy can vary substantially. A distinctive sign can change the result even when the original classifier gives another country a high score.
+
+**Strong country match** requires a classifier score of at least 0.80 for the final country, agreement with the location lookup and adequate support after combining clues. This threshold is a decision rule. It does not guarantee any particular accuracy or establish a city or landmark. A country outside the classifier’s 55 labels can appear as a tentative guess.
+
+**Add view** averages log country scores across the linked angles, averages scene features and merges distinct sign readings. Only the features and recognized text are needed after a scan. Combining views of different rounds can spoil the result. The app cannot detect round boundaries reliably.
 
 - The [visual clue list](app/src/main/assets/visual-clues.tsv) has 155 entries. These include 26 animal categories, 22 road features, 43 terrain and plant descriptions, 16 architectural clues, plates, poles, roadside posts, vehicles, scripts and 15 ordinary views used to filter weak matches. TinyCLIP compares the image with descriptions. Fine markings and objects such as bollards are weak hints and the app cannot reliably count stripes or determine traffic direction. Center an animal, warning sign or distinctive terrain in the view. Wildlife ranges overlap and captive animals can appear anywhere.
 - [Sign rules](app/src/main/assets/signs.tsv) use wording, route numbers, international dialing prefixes and country domains. They work best with clear text. Partial or distant letters can be misread. Shared phrases such as “give way” carry less weight than distinctive evidence. The notification shows a supporting clue when available.
@@ -28,11 +33,9 @@ Waymark compares a wide view and a center crop. It reads Latin text and checks p
 
 The seconds in the notification measure time from submitting the captured frame to preparing the result, including any remaining model loading. The time excludes waiting for a stable scene, the manual countdown, notification rendering and speech playback. Phone speed, heat and sign density all affect it.
 
-With the models extracted from this APK, a cloud CPU (AMD EPYC 7763, two inference threads) took 1.65 seconds to load, 0.83 seconds to process the first 1536 × 662 frame and a median 0.53 seconds for the next 23 frames. The 90th percentile was 0.60 seconds. These are Java desktop measurements of the vision and lookup code. Live Android capture, speech and device latency have not been measured on a physical phone.
-
 ## Checks
 
-The two visual models together picked the labeled country first for 253 of 400 images (63.25%) in a desktop comparison, versus 245 (61.25%) for the original classifier. This was a development check on the [original dataset's test split](https://huggingface.co/datasets/moondream/geoguessr-countries-finetune), which covers only the original 55 labels. The same images informed the thresholds. This is not an independent evaluation or an estimate of worldwide accuracy. The comparison used full frames and center crops with no sign text, location lookup or gameplay overlays.
+The desktop test measures the first country in the final result after sign reading, visual clues and place lookup. Missing and wrong countries count as misses. The strong subset measures which estimates qualify for speech with both switches on. Neither measure tests Android capture or voice playback on a physical phone.
 
 The desktop smoke test recognized a synthetic Interstate 95 sign as a US route and resolved an Eiffel Tower sign to Paris, France. Five synthetic city signs also resolved to the expected regions for Mendoza, Cancún, Surabaya, Иркутск and Казань. A separate [zebra photograph](https://upload.wikimedia.org/wikipedia/commons/e/e3/Plains_Zebra_Equus_quagga.jpg) triggered the zebra clue. That tests recognition of one visible animal, not the country of capture.
 
@@ -44,11 +47,28 @@ The optional desktop smoke test uses the Java desktop ONNX Runtime 1.22.0 jar. S
 
 ```bash
 mkdir -p build/test
-javac -cp "$ORT_JAR" -d build/test app/src/main/java/app/waymark/{Estimate,Frame,Gazetteer,Regions,Vision,World}.java tools/{CheckModels,Benchmark}.java
+javac -cp "$ORT_JAR" -d build/test app/src/main/java/app/waymark/{Estimate,Frame,Gazetteer,Regions,Vision,World}.java tools/{CheckModels,Benchmark,Evaluate}.java
 java -cp "build/test:$ORT_JAR" app.waymark.CheckModels app/src/main/assets
 ```
 
 Pass optional image filenames after the asset directory. The test draws seven signs. It runs all five packaged models and the location rules. To time your own images, use the same Java command with app.waymark.Benchmark and pass at least two image paths after the assets directory. The first is timed separately. The SDK build, desktop tests and simulations do not replace a physical phone test of live capture and voice.
+
+### Reproducing the accuracy checks
+
+Use Python with DuckDB and Pillow. Run [evaluation_sample.py](tools/evaluation_sample.py) with an output directory, a quoted glob for the six old [development test shards](https://huggingface.co/datasets/moondream/geoguessr-countries-finetune), the two [GeoGuessr test shards](https://huggingface.co/datasets/marcelomoreno26/geoguessr/tree/3c63d72aca01fb4cf940505c15c258a5c06ff144/data) in numerical order, then [World StreetView 500k](https://huggingface.co/datasets/josefbednar/world-streetview-500k/tree/1231a68deb33dd457d58192a8790de1f5238cbb3/data) train shard 00000. Use the datasets under their respective terms. The latter is for noncommercial research. No photographs ship with Waymark.
+
+```bash
+python tools/evaluation_sample.py /tmp/waymark-eval 'old/*.parquet' test-00000-of-00002.parquet test-00001-of-00002.parquet train-00000-of-00393.parquet
+for split in single multi; do
+    java -cp "build/test:$ORT_JAR" app.waymark.Evaluate app/src/main/assets "/tmp/waymark-eval/$split/truth.tsv"
+done
+```
+
+The single-view sample takes 200 images in SHA-256 order per test shard, excluding exact RGB duplicates of the 400 prior development images. The multi-view sample takes the first 50 four-heading panoramas ordered by hashed panorama ID within the classifier’s label set. Angles are ordered by image ID. The evaluator passes only image pixels to the app. The test country and panorama metadata are used for grouping and scoring.
+
+### Rebuilding the country classifier
+
+The [export script](tools/export.py) takes [model.safetensors](https://huggingface.co/Simon-Kotchou/dinov3-convnext-small-geoguessr-25k-384/tree/fecb63224a4b91b931ab0bac1a4baa4682e206bf) from the current directory, validates its hash and emits country.onnx. Install numpy, safetensors and ONNX 1.18.0. Run the script from the weights directory and copy country.onnx into app/src/main/assets. The app bundles the [DINOv3 License](app/src/main/assets/licenses/DINOv3-License.md).
 
 ## Rebuilding the visual clue vectors
 
@@ -58,4 +78,4 @@ The [Cyrillic reader](https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/
 
 ## Credits
 
-This build is for noncommercial use. [Attributions and licenses](app/src/main/assets/licenses/NOTICE.txt) are also inside the APK. Key sources include the [ConvNeXt V2 Tiny country model](https://huggingface.co/Mario12345678/geoguessr-country-classifier-convnextv2), [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), [RapidOCR](https://github.com/RapidAI/RapidOCR), [GeoNames](https://www.geonames.org/) and [ONNX Runtime](https://github.com/microsoft/onnxruntime).
+[Attributions and licenses](app/src/main/assets/licenses/NOTICE.txt) are also inside the APK. Key sources include the [DINOv3 country model](https://huggingface.co/Simon-Kotchou/dinov3-convnext-small-geoguessr-25k-384), [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), [RapidOCR](https://github.com/RapidAI/RapidOCR), [GeoNames](https://www.geonames.org/) and [ONNX Runtime](https://github.com/microsoft/onnxruntime).

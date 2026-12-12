@@ -221,4 +221,57 @@ public class CoreTest {
         assertFalse(gate.ready(6299,false));
         assertTrue(gate.ready(6300,false));
     }
+
+    @Test public void secondAngleMustChangeAndSettle() {
+        SceneGate gate=new SceneGate();
+        gate.observe(a,0);
+        gate.submitted(1200);
+        assertFalse(gate.changedAndStill(2000));
+        gate.observe(b,2150);
+        assertFalse(gate.changedAndStill(3149));
+        assertTrue(gate.changedAndStill(3150));
+        gate.resetView();
+        assertFalse(gate.changedAndStill(3200));
+    }
+
+    private Vision.View view(float left,String text) {
+        return new Vision.View(new float[]{left,1-left},new float[]{left},new float[]{1-left},
+                Collections.singletonList(text));
+    }
+
+    @Test public void explicitViewsCombineButFreshScanResets() {
+        Vision.Round round=new Vision.Round();
+        round.accept(view(.1f,"alpha"),false);
+        Vision.View combined=round.accept(view(.9f,"beta"),true);
+        assertEquals(.5f,combined.scores[0],.0001f);
+        assertEquals(.5f,combined.wide[0],.0001f);
+        assertEquals(2,combined.signs.size());
+        combined=round.accept(view(.99f,"beta"),true);
+        assertEquals(2,combined.signs.size());
+        assertTrue(combined.scores[0]>.8f);
+        Vision.View fresh=round.accept(view(.2f,"gamma"),false);
+        assertEquals(1,round.size());
+        assertEquals(Collections.singletonList("gamma"),fresh.signs);
+        assertEquals(.2f,fresh.scores[0],.0001f);
+    }
+
+    @Test public void roundLimitsAndZeroScores() {
+        Vision.Round round=new Vision.Round();
+        for(int i=0;i<4;i++) {
+            Vision.View combined=round.accept(view(i%2,"sign"),true);
+            assertEquals(1f,combined.scores[0]+combined.scores[1],.00001f);
+        }
+        assertEquals(4,round.size());
+        round.accept(view(.5f,"new"),true);
+        assertEquals(1,round.size());
+    }
+
+    @Test public void strongOnlyKeepsTheWrittenGuess() {
+        Estimate weak=new Estimate("Japan","Tentative","Possibly Japan",false);
+        assertEquals("",weak.announcement(true));
+        assertEquals("Possibly Japan",weak.announcement(false));
+        assertEquals("Japan",weak.title);
+        Estimate strong=new Estimate("Japan","Strong country match","Japan",true);
+        assertEquals("Japan",strong.announcement(true));
+    }
 }

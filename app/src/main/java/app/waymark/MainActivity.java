@@ -84,6 +84,8 @@ public final class MainActivity extends Activity {
         add(body,options,10);
         toggle("Spoken guesses", "Read results aloud in English", "voice");
         divider();
+        toggle("Strong matches only", "Keep tentative guesses silent", "strong");
+        divider();
         toggle("Automatic scans", "New views, 5 seconds apart", "auto");
         divider();
         LinearLayout engine = settingRow();
@@ -106,7 +108,7 @@ public final class MainActivity extends Activity {
             else startGuide();
         });
         add(body,primary,19);
-        TextView note = text("Free, on-device scans. For better guesses, center a road sign or a distinctive feature and hold still.",13,MUTED,false);
+        TextView note = text("Scan starts fresh. Use Add view only in the same round.",13,MUTED,false);
         note.setGravity(Gravity.CENTER);
         note.setPadding(dp(6),0,dp(6),0);
         add(body,note,12);
@@ -190,7 +192,7 @@ public final class MainActivity extends Activity {
         status.setBackground(round(live ? 0xff18483f : PANEL,22));
         heading.setText(live ? GuideService.title : "Screen guide");
         detail.setText(live ? GuideService.detail :
-                "Listen for a location. The notification shows clues, regional estimates and scan time.");
+                "Tap Add view in the notification, then turn and hold still. Combine up to four angles in one round.");
         primary.setText(live ? "Stop sharing" : "Start sharing");
         primary.setBackground(new RippleDrawable(ColorStateList.valueOf(0x26091c21),
                 round(live ? PEACH : MINT,18),null));
@@ -228,7 +230,7 @@ public final class MainActivity extends Activity {
         }
         String mode = prefs.getBoolean("auto",true)
                 ? "New, steady views are scanned automatically, at most once every 5 seconds."
-                : "Only tapping Scan in the notification scans a frame.";
+                : "Use Scan or Add view in the notification to capture a frame.";
         new AlertDialog.Builder(this).setTitle("Share the game screen")
                 .setMessage(mode + " Recognition runs on your phone. No images are uploaded.\n\n"
                         + "Select GeoGuessr alone if offered. Full-screen sharing can include messages, "

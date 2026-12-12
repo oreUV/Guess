@@ -24,6 +24,11 @@ final class SceneGate {
                 && (submitted == null || distance(anchor, submitted) >= 30);
     }
 
+    boolean changedAndStill(long now) {
+        return submitted!=null && anchor!=null && now-stableSince>=1000
+                && distance(anchor,submitted)>=30;
+    }
+
     void submitted(long now) {
         submitted = anchor;
         nextAuto = now + INTERVAL;

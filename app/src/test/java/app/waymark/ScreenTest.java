@@ -114,4 +114,22 @@ public class ScreenTest {
         assertEquals(0xffff0000,target.getPixel(0,0));
         assertEquals(0xff00ff00,target.getPixel(0,1));
     }
+
+    @Test public void addViewExpiresAndFreshStatusResetsIt() {
+        GuideService service=Robolectric.buildService(GuideService.class).create().get();
+        GuideService.createChannel(service);
+        NotificationManager manager=service.getSystemService(NotificationManager.class);
+        service.display("France","Strong country match",true);
+        shadowOf(Looper.getMainLooper()).idle();
+        Notification result=shadowOf(manager).getAllNotifications().get(0);
+        assertEquals(3,result.actions.length);
+        assertEquals("Add view",result.actions[1].title);
+        assertEquals("Stop",result.actions[2].title);
+        shadowOf(Looper.getMainLooper()).idleFor(46,java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals(2,shadowOf(manager).getAllNotifications().get(0).actions.length);
+        service.display("France","4 views",false);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(2,shadowOf(manager).getAllNotifications().get(0).actions.length);
+        service.onDestroy();
+    }
 }

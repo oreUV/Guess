@@ -19,7 +19,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class GuideService extends Service implements Capture.Listener {
-    static final String START = "begin", STOP = "stop", SCAN = "scan", CHANNEL = "guide";
+    static final String START = "begin", STOP = "stop", SCAN = "scan", ADD = "add", CHANNEL = "guide";
     private static final int ID = 41;
     // Main-thread only. Never persist the location or a screenshot.
     static boolean running;
@@ -29,8 +29,15 @@ public final class GuideService extends Service implements Capture.Listener {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final HandlerThread frames = new HandlerThread("Frames");
     private final ExecutorService inference = Executors.newSingleThreadExecutor();
-    private Vision vision;
     private final AtomicBoolean ending = new AtomicBoolean();
+    private Vision vision;
+    private final Vision.Round round=new Vision.Round(); // inference thread only
+    private boolean strongOnly;
+    private long canAddUntil;
+    private final Runnable expire=() -> {
+        canAddUntil=0;
+        if (!ending.get()) getSystemService(NotificationManager.class).notify(ID,notification());
+    };
     private Handler worker;
     private Capture capture;
     private TextToSpeech voice;
@@ -59,6 +66,9 @@ public final class GuideService extends Service implements Capture.Listener {
             stopped();
         } else if (SCAN.equals(action) && capture != null) {
             worker.post(capture::request);
+        } else if (ADD.equals(action) && capture != null) {
+            if (canAddUntil>SystemClock.elapsedRealtime()) worker.post(capture::compare);
+            else worker.post(capture::request);
         } else if (START.equals(action) && capture == null) {
             createChannel(this);
             title = "Starting screen guide";
@@ -74,6 +84,7 @@ public final class GuideService extends Service implements Capture.Listener {
                 SharedPreferences prefs = getSharedPreferences("guide",MODE_PRIVATE);
                 capture = new Capture(projection,worker,this,getResources().getDisplayMetrics().densityDpi,
                         prefs.getBoolean("auto",true));
+                strongOnly=prefs.getBoolean("strong",true);
                 if (prefs.getBoolean("voice",true)) initVoice();
                 registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
                 receiverRegistered = true;
@@ -160,13 +171,15 @@ public final class GuideService extends Service implements Capture.Listener {
         Notification.Builder builder = new Notification.Builder(this,CHANNEL);
         if (Build.VERSION.SDK_INT >= 31)
             builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
-        return builder
+        builder
                 .setContentTitle(title).setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setSmallIcon(R.drawable.compass).setColor(0xff207968)
                 .setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
                 .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open)
-                .addAction(action(SCAN,"Scan",1)).addAction(action(STOP,"Stop",2))
+                .addAction(action(SCAN,"Scan",1));
+        if (canAddUntil>SystemClock.elapsedRealtime()) builder.addAction(action(ADD,"Add view",3));
+        return builder.addAction(action(STOP,"Stop",2))
                 .setDeleteIntent(PendingIntent.getService(this,2,
                         new Intent(this,GuideService.class).setAction(STOP),PendingIntent.FLAG_IMMUTABLE))
                 .build();
@@ -175,8 +188,15 @@ public final class GuideService extends Service implements Capture.Listener {
     private static void changed() { if (observer != null) observer.run(); }
 
     @Override public void status(String heading, String text) {
+        display(heading,text,false);
+    }
+
+    void display(String heading,String text,boolean allowAdd) {
         main.post(() -> {
             if (ending.get()) return;
+            main.removeCallbacks(expire);
+            canAddUntil=allowAdd ? SystemClock.elapsedRealtime()+45000 : 0;
+            if (allowAdd) main.postDelayed(expire,45000);
             title = heading;
             detail = text;
             getSystemService(NotificationManager.class).notify(ID,notification());
@@ -184,7 +204,7 @@ public final class GuideService extends Service implements Capture.Listener {
         });
     }
 
-    @Override public void submit(Frame frame) {
+    @Override public void submit(Frame frame,boolean add) {
         if (ending.get()) return;
         long started=SystemClock.elapsedRealtime();
         status("Reading the scene", "Checking the view and signs on this phone…");
@@ -192,12 +212,15 @@ public final class GuideService extends Service implements Capture.Listener {
             try {
                 if (ending.get()) return;
                 if (vision == null) vision = new Vision(name -> getAssets().open(name));
-                Estimate result = vision.analyze(frame, ending);
+                Estimate result = vision.analyze(frame,ending,round,add);
+                int views=round.size();
                 main.post(() -> {
                     if (ending.get()) return;
-                    speak(result.speech);
+                    speak(result.announcement(strongOnly));
                     double seconds=(SystemClock.elapsedRealtime()-started)/1000d;
-                    status(result.title,result.detail+String.format(Locale.US,"  ·  %.1f s",seconds));
+                    String count=views>1 ? views+" views  ·  " : "";
+                    display(result.title,count+result.detail+String.format(Locale.US,"  ·  %.1f s",seconds),
+                            views<4 && !result.title.equals("Waiting for a street view"));
                 });
             } catch (Exception | LinkageError error) {
                 status("Couldn’t analyze the view", "Restart sharing and try a clear street view.");
@@ -213,6 +236,7 @@ public final class GuideService extends Service implements Capture.Listener {
 
     @Override public void onDestroy() {
         ending.set(true);
+        main.removeCallbacks(expire);
         if (receiverRegistered) unregisterReceiver(screenOff);
         if (voice != null) {
             voice.stop();

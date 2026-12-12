@@ -17,7 +17,7 @@ import java.nio.IntBuffer;
 final class Capture extends MediaProjection.Callback {
     interface Listener {
         void status(String title, String body);
-        void submit(Frame scene);
+        void submit(Frame scene,boolean add);
         void stopped();
     }
 
@@ -30,7 +30,7 @@ final class Capture extends MediaProjection.Callback {
     private ImageReader reader;
     private Bitmap current;
     private boolean visible = true, busy, closed, automatic;
-    private long manualAt, startAt;
+    private long manualAt, startAt, compareAt;
 
     Capture(MediaProjection projection, Handler handler, Listener listener, int dpi, boolean auto) {
         this.projection = projection;
@@ -91,8 +91,16 @@ final class Capture extends MediaProjection.Callback {
 
     void request() {
         if (busy || closed) return;
+        compareAt = 0;
         manualAt = now() + 1800;
         listener.status("Scanning in 2 seconds", "Close the notification shade and show the game.");
+    }
+
+    void compare() {
+        if (busy || closed) return;
+        manualAt = 0;
+        compareAt = now()+1800;
+        listener.status("Turn to another angle","Stay in this round. Hold the new view steady for one second.");
     }
 
     void finished() { busy = false; }
@@ -110,12 +118,17 @@ final class Capture extends MediaProjection.Callback {
                 }
             }
             boolean manual = manualAt != 0 && time >= manualAt;
-            boolean auto = automatic && manualAt == 0 && time >= startAt;
-            if (!busy && (auto || manual) && current != null && gate.ready(time,manual)) {
+            boolean auto = automatic && manualAt == 0 && compareAt == 0 && time >= startAt;
+            boolean add = compareAt != 0 && time >= compareAt && gate.changedAndStill(time);
+            if (!busy && current != null && (add || ((auto || manual) && gate.ready(time,manual)))) {
                 busy = true;
+                compareAt = 0;
                 gate.submitted(time);
                 manualAt = 0;
-                listener.submit(new Frame(packed.clone(),current.getWidth(),current.getHeight()));
+                listener.submit(new Frame(packed.clone(),current.getWidth(),current.getHeight()),add);
+            } else if (compareAt!=0 && time>compareAt+12000) {
+                compareAt=0;
+                listener.status("No new angle","Tap Scan to start a fresh estimate.");
             } else if (manual && time > manualAt + 3200) {
                 manualAt = 0;
                 listener.status("No visible scene", "Show the game and try Scan again.");

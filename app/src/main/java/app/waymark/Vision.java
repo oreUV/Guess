@@ -90,16 +90,82 @@ final class Vision implements AutoCloseable {
         }
     }
 
-    Estimate analyze(Frame frame,AtomicBoolean stopped) throws OrtException {
-        float[] scores=run(country,frame,frame.street(),384,224);
-        if (stopped.get()) return Estimate.cancelled();
+    static final class View {
+        final float[] scores,wide,center;
+        final List<String> signs;
+        View(float[] scores,float[] wide,float[] center,List<String> signs) {
+            this.scores=scores;
+            this.wide=wide;
+            this.center=center;
+            this.signs=signs;
+        }
+    }
+
+    View inspect(Frame frame,AtomicBoolean stopped) throws OrtException {
+        float[] scores=run(country,frame,frame.street(),384,384);
+        if (stopped.get()) return null;
         float[] wide=run(visual,frame,frame.street(),224,224);
         float[] center=run(visual,frame,frame.center(),224,224);
-        float[] similarities=world.similarity(wide,center);
-        if (stopped.get()) return Estimate.cancelled();
-        List<String> signs=readSigns(frame,stopped);
-        World.Guess guess=world.combine(scores,similarities,signs);
-        return regions.resolve(places,guess,signs,wide,center);
+        if (stopped.get()) return null;
+        return new View(scores,wide,center,readSigns(frame,stopped));
+    }
+
+    Estimate analyze(Frame frame,AtomicBoolean stopped) throws OrtException {
+        return analyze(frame,stopped,new Round(),false);
+    }
+
+    Estimate analyze(Frame frame,AtomicBoolean stopped,Round round,boolean add) throws OrtException {
+        View view=inspect(frame,stopped);
+        if (view==null || stopped.get()) return Estimate.cancelled();
+        return resolve(round.accept(view,add));
+    }
+
+    /** Aggregate only explicitly linked views. No screenshots are retained. */
+    static final class Round {
+        private final List<View> views=new ArrayList<>();
+
+        int size() { return views.size(); }
+
+        View accept(View next,boolean add) {
+            if (!add || views.size()>=4) views.clear();
+            views.add(next);
+            if (views.size()==1) return next;
+            // Averaging log scores rewards agreement without counting each angle
+            // as an independent observation. Floor small probabilities for stability.
+            float[] scores=new float[next.scores.length];
+            float[] wide=new float[next.wide.length],center=new float[next.center.length];
+            LinkedHashSet<String> signs=new LinkedHashSet<>();
+            for (View v:views) {
+                signs.addAll(v.signs);
+                for (int i=0;i<scores.length;i++)
+                    scores[i]+=(float)Math.log(Math.max(1e-6f,v.scores[i]))/views.size();
+                for (int i=0;i<wide.length;i++) {
+                    wide[i]+=v.wide[i]/views.size();
+                    center[i]+=v.center[i]/views.size();
+                }
+            }
+            float sum=0;
+            for (int i=0;i<scores.length;i++) sum+=(scores[i]=(float)Math.exp(scores[i]));
+            for (int i=0;i<scores.length;i++) scores[i]/=sum;
+            return new View(scores,wide,center,new ArrayList<>(signs));
+        }
+    }
+
+    Estimate resolve(View view) {
+        float[] similarities=world.similarity(view.wide,view.center);
+        World.Guess guess=world.combine(view.scores,similarities,view.signs);
+        Estimate result=regions.resolve(places,guess,view.signs,view.wide,view.center);
+        if (result.title.equals("Waiting for a street view")) return result;
+        // A strong country requires the classifier and the final lookup to agree.
+        // Sign overrides and confidence estimates for region or city do not qualify.
+        int index=labels.indexOf(guess.country);
+        boolean strong=index>=0 && view.scores[index]>=.80f && guess.support>=.7f &&
+                (result.title.equals(guess.country) || result.title.endsWith(", "+guess.country));
+        String detail=result.detail;
+        if (detail.endsWith("No clear city sign")) detail="No clear city sign";
+        if (detail.startsWith("Tentative guess  ·  ")) detail=detail.substring("Tentative guess  ·  ".length());
+        String prefix=strong?"Strong country match":"Tentative";
+        return new Estimate(result.title,prefix+"  ·  "+detail,result.speech,strong);
     }
 
     List<String> readSigns(Frame frame,AtomicBoolean stopped) throws OrtException {
