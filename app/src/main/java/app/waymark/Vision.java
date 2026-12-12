@@ -194,7 +194,7 @@ final class Vision implements AutoCloseable {
         if (result.title.equals(guess.country) && guess.support<.25f)
             return new Estimate(result.title,"Weak match  ·  Try Add view or zoom in on a sign","");
         String prefix=strong?"Strong country match":"Tentative";
-        return new Estimate(result.title,prefix+"  ·  "+detail,result.speech,strong);
+        return result.withConfidence(prefix+"  ·  "+detail,strong,guess.country);
     }
 
     List<String> readSigns(Frame frame,AtomicBoolean stopped) throws OrtException {

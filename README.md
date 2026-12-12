@@ -8,14 +8,14 @@ Choose ARM64 for most recent phones. The two signed builds have identical code a
 
 | APK | SHA-256 |
 |---|---|
-| ARM64 | `f52c2da66bdb233a29f780c25a8d7db9d5fb6d6abdb7471168b76d511f94dd89` |
-| ARM32 | `40830eb9addd0cef549605fbfecdd1e8184a363237d7de6576ecc29f9946016e` |
-| Universal | `7d9800292c326a9d707331be560ff42de9dcf408d55a5cb5f2b0ea5c1103f2ab` |
+| ARM64 | `d178d91d9b001aafde499341624824aadf5d7c46a4311f88af5fe6229f924560` |
+| ARM32 | `af53ca113dab1a6d8a3bc64daf95490666c33614626d19f4e3bc0a5996e09b83` |
+| Universal | `db1060f2e5d385bed45ff6bd5810956bfc4b5cac2a48d7f4a4e3d0425479670a` |
 
 ## Use
 
 1. Install the downloaded APK. It uses the original Waymark package and signing certificate, so Android can install it over the earlier 1.0 through 5.1 APK. Waymark clears any old API key from its preferences on launch.
-2. Open a GeoGuessr round. In Waymark, enable **Spoken guesses** and **Automatic scans**, then turn up media volume. Enable **Strong matches only** to avoid hearing tentative guesses. Leave it off for more frequent speech. Very weak country matches stay in the notification either way. Install an offline English voice in Android's text-to-speech settings if needed. Android's chosen speech service handles spoken text under its own settings.
+2. Open a GeoGuessr round. In Waymark, enable **Spoken guesses** and **Automatic scans**, then turn up media volume. Enable **Strong matches only** to silence tentative countries and terrain-only directions. When the country is strong, this setting keeps supported place names and directions from signs. Leave it off for more frequent speech. Very weak country matches stay in the notification either way. Install an offline English voice in Android's text-to-speech settings if needed. Android's chosen speech service handles spoken text under its own settings.
 3. Tap **Start sharing**, allow notifications and approve Android screen capture. Share only GeoGuessr where offered. To test a saved screenshot, share the gallery app and open the picture full-screen with controls hidden. Only the app selected in the Android picker is visible in single-app sharing mode. Full-screen sharing can include other apps, so stop before switching away. Protected windows may appear blank.
 4. Return to the panorama. Landscape orientation works best. The first nonblank frame starts a scan immediately. Speech starts as soon as the result and Android voice are ready. Automatic scans repeat every 10 seconds, even when the view stays the same. If the view changes substantially during analysis, the app discards the old result and retries automatically. A major change before delayed speech also cancels that announcement. Hold still briefly after turning. Hidden screens, weak clues and recognized round summaries can leave a gap.
 5. Expand the silent notification for the latest estimate, **Scan** and **Stop**. To read a sign, center it, zoom until the letters are clear and tap **Scan**. Close the shade immediately. Capture starts about two seconds after the tap to give you time to get back to the game. Manual scans bypass and restart the 10-second timer. For manual-only use, turn off automatic scans before sharing.
@@ -29,7 +29,7 @@ The [DINOv3 ConvNeXt-Small country classifier](https://huggingface.co/Simon-Kotc
 
 **Strong country match** requires a classifier score of at least 0.80 for the final country, agreement with the location lookup and adequate support after combining clues. This threshold is a decision rule. It does not guarantee any particular accuracy or establish a city or landmark. A country outside the classifier’s 55 labels can appear as a tentative guess.
 
-**Spoken directions** describe where the place lies inside the country. They do not indicate which way the camera faces. A city or regional sign takes priority, as in “Possibly Marseille, in southern France.” The offline city table includes approximate areas for 30,372 entries in 155 countries and territories. A few long US Interstate routes give broad directional hints. If a country is strong but no sign locates it, the app compares two crops with [terrain descriptions](app/src/main/assets/directions.tsv). Both must favor the same area with a clear lead. Otherwise it can say only the country. A country lock does not imply a reliable region.
+**Spoken directions** describe where the place lies inside the country. They do not indicate which way the camera faces. A city or regional sign takes priority, as in “Possibly Marseille, in southern France.” The offline city table includes approximate areas for 30,372 entries in 155 countries and territories. A few long US Interstate routes give broad directional hints. If a country is strong but no sign locates it, the app compares two crops with [terrain descriptions](app/src/main/assets/directions.tsv). Both must favor the same area with a clear lead. On a square image the center crop spans three quarters of each side. Otherwise it can say only the country. A country lock does not imply a reliable region.
 
 **Add view** averages log country scores across the linked angles, averages scene features and merges distinct sign readings. The app combines model features and recognized text. The preview shows only the last angle. Combining views of different rounds can spoil the result. The app cannot detect round boundaries reliably.
 
@@ -43,6 +43,8 @@ The [DINOv3 ConvNeXt-Small country classifier](https://huggingface.co/Simon-Kotc
 Automatic speech is spaced 10 seconds apart. A slow scan or speech engine can delay playback. Only the newest pending guess is kept. **Stop** cancels queued speech. **Add view** pauses the regular timer while waiting for a different, steady angle.
 
 The seconds in the notification measure time from submitting the captured frame to preparing the result, including any remaining model loading. The time excludes waiting for a stable scene, the manual countdown, notification rendering and speech playback. Phone speed, heat and sign density all affect it.
+
+With two CPU threads on the development machine, version 5.2 loaded in 1.430 seconds and processed the first image in 1.810 seconds. Across the next 15 images, median analysis time was 1.396 seconds and the 90th percentile was 1.752 seconds. These were the first 16 images in the single-view sample. Android speed will vary.
 
 ## Checks
 
@@ -85,6 +87,13 @@ python tools/evaluation_sample.py /tmp/waymark-eval 'old/*.parquet' test-00000-o
 for split in single extra multi; do
     java -cp "build/test:$ORT_JAR" app.waymark.Evaluate app/src/main/assets "/tmp/waymark-eval/$split/truth.tsv"
 done
+```
+
+For the compass-area check, save the default spoken guesses from the four-heading run. The scorer reads the reference coordinates separately. Its output columns are the number of angles, the number of spoken directions, the number of those with a correct country and the number with both the correct country and area.
+
+```bash
+java -cp "build/test:$ORT_JAR" app.waymark.Evaluate app/src/main/assets /tmp/waymark-eval/multi/truth.tsv /tmp/waymark-eval/guesses.tsv
+python tools/score_areas.py train-00000-of-00393.parquet /tmp/waymark-eval/guesses.tsv
 ```
 
 The single-view sample takes 200 images in SHA-256 order per test shard, excluding exact RGB duplicates of the 400 prior development images. The extra sample takes the next 50 per test shard. The multi-view sample takes the first 50 four-heading panoramas ordered by hashed panorama ID within the classifier’s label set. Angles are ordered by image ID. The evaluator passes only image pixels to the app. The test country and panorama metadata are used for grouping and scoring.

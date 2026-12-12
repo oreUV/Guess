@@ -82,6 +82,10 @@ final class Frame {
 
     Box center() {
         int side=Math.min(width,height);
+        // A square panorama otherwise gives the same view twice. Ensure
+        // the center always excludes a meaningful band of the street crop.
+        Box wide=street();
+        side=Math.min(side,Math.round(.75f*Math.max(wide.width(),wide.height())));
         int top=(height-side)/2, left=(width-side)/2;
         return new Box(left,top,left+side,top+side);
     }

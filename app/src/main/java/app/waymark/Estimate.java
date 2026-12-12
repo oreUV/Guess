@@ -4,12 +4,18 @@ final class Estimate {
     final String title, detail, speech;
 
     final boolean strong;
+    private final String filteredSpeech;
 
     Estimate(String title,String detail,String speech) {
         this(title,detail,speech,false);
     }
 
     Estimate(String title,String detail,String speech,boolean strong) {
+        this(title,detail,speech,strong,strong ? speech : "");
+    }
+
+    private Estimate(String title,String detail,String speech,boolean strong,String filteredSpeech) {
+        this.filteredSpeech=filteredSpeech;
         this.strong=strong;
         this.title=title;
         this.detail=detail;
@@ -17,7 +23,13 @@ final class Estimate {
     }
 
     String announcement(boolean strongOnly) {
-        return strongOnly && !strong ? "" : speech;
+        return strongOnly ? filteredSpeech : speech;
+    }
+
+    Estimate withConfidence(String body,boolean locked,String country) {
+        // A high country score cannot establish a terrain-based direction.
+        String filtered=detail.startsWith("Terrain guess") ? "My guess is "+country+"." : speech;
+        return new Estimate(title,body,speech,locked,locked ? filtered : "");
     }
 
     static Estimate place(String name,String country,String code,String region,

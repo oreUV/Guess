@@ -14,7 +14,7 @@ mkdir -p "$out/classes" "$out/generated" build
 "$tools/aapt2" compile --dir "$src/res" -o "$out/res.zip"
 sed 's/<manifest /<manifest package="app.waymark" /' "$src/AndroidManifest.xml" > "$out/AndroidManifest.xml"
 "$tools/aapt2" link -I "$platform" --manifest "$out/AndroidManifest.xml" --min-sdk-version 29 \
-    --target-sdk-version 35 --version-code 7 --version-name 5.2 -A "$src/assets" --java "$out/generated" \
+    --target-sdk-version 35 --version-code 8 --version-name 5.2 -A "$src/assets" --java "$out/generated" \
     -o "$out/app.apk" "$out/res.zip"
 compiler=(javac)
 if [[ -n "${ECJ_JAR:-}" ]]; then compiler=(java -jar "$ECJ_JAR" -proc:none -warn:none); fi

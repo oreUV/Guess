@@ -31,10 +31,13 @@ public final class Evaluate {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length!=2) throw new IllegalArgumentException("Expected assets and manifest.tsv");
+        if (args.length<2 || args.length>3)
+            throw new IllegalArgumentException("Expected assets, manifest.tsv and optional predictions.tsv");
         Counts[] counts={new Counts(),new Counts(),new Counts(),new Counts()};
         AtomicBoolean stop=new AtomicBoolean();
-        try (Vision v=new Vision(n->new FileInputStream(new File(args[0],n)));
+        try (BufferedWriter predictions=args.length==3 ? new BufferedWriter(new OutputStreamWriter(
+                     new FileOutputStream(args[2]),StandardCharsets.UTF_8)) : null;
+             Vision v=new Vision(n->new FileInputStream(new File(args[0],n)));
              BufferedReader in=new BufferedReader(new InputStreamReader(
                      new FileInputStream(args[1]),StandardCharsets.UTF_8))) {
             String line;
@@ -48,6 +51,10 @@ public final class Evaluate {
                     Frame frame=new Frame(im.getRGB(0,0,w,h,null,0,w),w,h);
                     Estimate result=v.analyze(frame,stop,round,i>1);
                     counts[i-1].score(result,row[0]);
+                    if (predictions!=null) {
+                        predictions.write(row[0]+"\t"+result.strong+"\t"+result.title+"\t"+result.speech);
+                        predictions.newLine();
+                    }
                 }
             }
         }

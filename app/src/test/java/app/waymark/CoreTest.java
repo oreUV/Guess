@@ -410,4 +410,24 @@ public class CoreTest {
         assertNull(World.corridor(Collections.singletonList("I-595")));
         assertNull(World.corridor(Collections.singletonList("I-5 and I-10")));
     }
+
+    @Test public void squarePanoramaHasTwoDifferentViews() {
+        Frame panorama=new Frame(new int[512*512],512,512);
+        Frame.Box wide=panorama.street(),center=panorama.center();
+        assertEquals(512,wide.width());
+        assertEquals(384,center.width());
+        assertEquals(64,center.left);
+        assertEquals(64,center.top);
+        assertTrue(center.right<wide.right);
+        assertTrue(center.bottom<wide.bottom);
+    }
+
+    @Test public void strictSpeechKeepsCountryButDropsSpeculativeTerrain() {
+        Estimate guess=new Estimate("Italy","Terrain guess · southern Italy","Possibly southern Italy.");
+        Estimate locked=guess.withConfidence("Strong country match · "+guess.detail,true,"Italy");
+        assertEquals("Possibly southern Italy.",locked.announcement(false));
+        assertEquals("My guess is Italy.",locked.announcement(true));
+        Estimate city=places.estimate("France",.98f,Collections.singletonList("Marseille"));
+        assertTrue(city.withConfidence(city.detail,true,"France").announcement(true).contains("southern France"));
+    }
 }
