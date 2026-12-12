@@ -1,4 +1,4 @@
-Waymark 5.2 • Offline edition
+Waymark 5.3 • Offline edition
 
 Country model
 Simon Kotchou, DINOv3 ConvNeXt-Small for GeoGuessr Country Classification

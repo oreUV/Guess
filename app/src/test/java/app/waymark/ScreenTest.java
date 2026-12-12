@@ -133,19 +133,19 @@ public class ScreenTest {
         service.onDestroy();
     }
 
-    @Test public void timerSpeaksFirstGuessNowAndThenAtTenSeconds() {
+    @Test public void timerSpeaksFirstGuessNowAndThenAtFifteenSeconds() {
         java.util.List<String> calls=new java.util.ArrayList<>();
         SpeechTimer timer=new SpeechTimer(new android.os.Handler(Looper.getMainLooper()),calls::add);
         timer.ready();
         timer.offer("Italy",true);
         assertEquals(1,calls.size());
-        shadowOf(Looper.getMainLooper()).idleFor(8,java.util.concurrent.TimeUnit.SECONDS);
+        shadowOf(Looper.getMainLooper()).idleFor(13,java.util.concurrent.TimeUnit.SECONDS);
         timer.offer("Italy",true);
         shadowOf(Looper.getMainLooper()).idleFor(1999,java.util.concurrent.TimeUnit.MILLISECONDS);
         assertEquals(1,calls.size());
         shadowOf(Looper.getMainLooper()).idleFor(1,java.util.concurrent.TimeUnit.MILLISECONDS);
         assertEquals(java.util.Arrays.asList("Italy","Italy"),calls);
-        shadowOf(Looper.getMainLooper()).idleFor(11,java.util.concurrent.TimeUnit.SECONDS);
+        shadowOf(Looper.getMainLooper()).idleFor(16,java.util.concurrent.TimeUnit.SECONDS);
         timer.offer("Japan",true);
         assertEquals(3,calls.size());
         timer.offer("France",true);
@@ -167,15 +167,15 @@ public class ScreenTest {
         assertEquals(java.util.Arrays.asList("New","Manual"),calls);
     }
 
-    @Test public void strongFilterIsOptionalAndRemembered() {
+    @Test public void strongFilterDefaultsOnAndRemembersOptOut() {
         MainActivity activity=Robolectric.buildActivity(MainActivity.class).setup().get();
         ViewGroup controls=(ViewGroup)first(activity.findViewById(android.R.id.content),Switch.class)
                 .getParent().getParent();
         Switch strong=first(controls.getChildAt(2),Switch.class);
         assertEquals("Strong matches only",strong.getContentDescription().toString());
-        assertFalse(strong.isChecked());
+        assertTrue(strong.isChecked());
         strong.performClick();
-        assertTrue(activity.getSharedPreferences("guide",0).getBoolean("strong",false));
+        assertFalse(activity.getSharedPreferences("guide",0).getBoolean("strong",true));
     }
 
     @Test public void swipeCancelsQueuedSpeech() {
@@ -187,7 +187,7 @@ public class ScreenTest {
         timer.offer("First",true);
         timer.offer("Old scene",true,gate.submitted(10));
         gate.observe(new int[]{0xffffff,0},500);
-        shadowOf(Looper.getMainLooper()).idleFor(11,java.util.concurrent.TimeUnit.SECONDS);
+        shadowOf(Looper.getMainLooper()).idleFor(16,java.util.concurrent.TimeUnit.SECONDS);
         assertEquals(java.util.Collections.singletonList("First"),calls);
     }
 
@@ -210,5 +210,28 @@ public class ScreenTest {
         assertNull(GuideService.preview);
         assertNull(preview.getDrawable());
         assertEquals(View.GONE,preview.getVisibility());
+    }
+
+    @Test public void strongNewAngleWaitsUntilNextAudioSlotAndWeakViewStaysSilent() {
+        java.util.List<String> calls=new java.util.ArrayList<>();
+        SpeechTimer timer=new SpeechTimer(new android.os.Handler(Looper.getMainLooper()),calls::add);
+        SceneGate gate=new SceneGate();
+        timer.ready();
+        gate.observe(new int[]{0,0xffffff},0);
+        Estimate first=new Estimate("Italy","Strong country match","Italy",true);
+        timer.offer(first.announcement(true),true,gate.submitted(0));
+        shadowOf(Looper.getMainLooper()).idleFor(5,java.util.concurrent.TimeUnit.SECONDS);
+        gate.observe(new int[]{0xffffff,0},3600);
+        assertTrue(gate.newAngleReady(5000));
+        Estimate second=new Estimate("France","Strong country match","France",true);
+        timer.offer(second.announcement(true),true,gate.submitted(5000));
+        shadowOf(Looper.getMainLooper()).idleFor(9999,java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertEquals(java.util.Collections.singletonList("Italy"),calls);
+        shadowOf(Looper.getMainLooper()).idleFor(1,java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertEquals(java.util.Arrays.asList("Italy","France"),calls);
+        Estimate weak=Estimate.country("Spain",.4f);
+        timer.offer(weak.announcement(true),true,gate.submitted(20000));
+        shadowOf(Looper.getMainLooper()).idleFor(30,java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals(2,calls.size());
     }
 }

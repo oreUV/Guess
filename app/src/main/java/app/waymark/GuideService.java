@@ -87,9 +87,9 @@ public final class GuideService extends Service implements Capture.Listener {
                 frames.start();
                 worker = new Handler(frames.getLooper());
                 SharedPreferences prefs = getSharedPreferences("guide",MODE_PRIVATE);
+                strongOnly=prefs.getBoolean("strong",true);
                 capture = new Capture(projection,worker,this,getResources().getDisplayMetrics().densityDpi,
-                        prefs.getBoolean("auto",true));
-                strongOnly=prefs.getBoolean("strong",false);
+                        prefs.getBoolean("auto",true),strongOnly);
                 if (prefs.getBoolean("voice",true)) initVoice();
                 registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
                 receiverRegistered = true;
@@ -239,8 +239,12 @@ public final class GuideService extends Service implements Capture.Listener {
                         speech.offer(result.announcement(strongOnly),automaticScan,valid);
                     double seconds=(SystemClock.elapsedRealtime()-started)/1000d;
                     String count=views>1 ? views+" views  ·  " : "";
-                    display(result.title,count+result.detail+String.format(Locale.US,"  ·  %.1f s",seconds),
-                            views<4 && !result.title.equals("Waiting for a street view"));
+                    boolean street=!result.title.equals("Waiting for a street view");
+                    boolean searching=strongOnly && automaticScan && street && !result.strong;
+                    String heading=searching ? "No strong match yet" : result.title;
+                    String detail=searching ? "Turn or zoom in on a sign, then hold still" : result.detail;
+                    display(heading,count+detail+String.format(Locale.US,"  ·  %.1f s",seconds),
+                            views<4 && street);
                     worker.post(() -> capture.finished(false));
                 });
             } catch (Exception | LinkageError error) {

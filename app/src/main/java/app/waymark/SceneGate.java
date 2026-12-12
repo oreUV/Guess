@@ -1,10 +1,11 @@
 package app.waymark;
 
-/** Exclude blank frames. Only Add view requires a different, steady angle. */
+/** Exclude blank frames. Regular scans also work on an unchanged panorama. */
 final class SceneGate {
-    static final long INTERVAL = 10_000L;
+    static final long INTERVAL = 15_000L;
+    private static final long RECHECK = INTERVAL/3;
     private int[] anchor, submitted;
-    private long stableSince, nextAuto;
+    private long stableSince, nextAuto, nextCheck;
 
     private volatile long revision;
     private boolean pending;
@@ -20,7 +21,7 @@ final class SceneGate {
     }
 
     void retry(long now) {
-        nextAuto=now+350;
+        nextAuto=nextCheck=now+350;
     }
 
     void observe(int[] pixels, long now) {
@@ -39,6 +40,12 @@ final class SceneGate {
         return anchor != null && (manual || now >= nextAuto);
     }
 
+    // Between regular scans a newly settled angle can supply better clues.
+    // Never use identical frames as corroboration, or merge different rounds.
+    boolean newAngleReady(long now) {
+        return now>=nextCheck && changedAndStill(now);
+    }
+
     // Wake at the deadline even when it falls between two frame polls.
     long pollDelay(long now) {
         return nextAuto>now ? Math.min(350L,nextAuto-now) : 350L;
@@ -53,6 +60,7 @@ final class SceneGate {
     java.util.function.BooleanSupplier submitted(long now) {
         submitted = anchor;
         nextAuto = now + INTERVAL;
+        nextCheck = now + RECHECK;
         pending=true;
         long id=++revision;
         return () -> revision==id;

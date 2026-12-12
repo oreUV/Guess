@@ -1,24 +1,24 @@
-# Waymark 5.2 • Free offline Android screen guide
+# Waymark 5.3 • Free offline Android screen guide
 
 Android 10 or newer. No account, subscription, API key or model download. The APK contains the models, city data and Android inference libraries. Waymark does not request internet, GPS or microphone permission. GeoGuessr still needs its own connection.
 
-[Download for ARM64 Android phones](https://github.com/oreUV/Guess/raw/refs/heads/main/downloads/Waymark-5.2-arm64-v8a.apk) · [32-bit ARM download](https://github.com/oreUV/Guess/raw/refs/heads/main/downloads/Waymark-5.2-armeabi-v7a.apk) · [Preview](preview.png)
+[Download for ARM64 Android phones](https://github.com/oreUV/Guess/raw/refs/heads/main/downloads/Waymark-5.3-arm64-v8a.apk) · [32-bit ARM download](https://github.com/oreUV/Guess/raw/refs/heads/main/downloads/Waymark-5.3-armeabi-v7a.apk) · [Preview](preview.png)
 
 Choose ARM64 for most recent phones. The two signed builds have identical code and model data. They differ in their native Android libraries. The build script can produce a universal APK that includes x86 and x86_64 too.
 
 | APK | SHA-256 |
 |---|---|
-| ARM64 | `d178d91d9b001aafde499341624824aadf5d7c46a4311f88af5fe6229f924560` |
-| ARM32 | `af53ca113dab1a6d8a3bc64daf95490666c33614626d19f4e3bc0a5996e09b83` |
-| Universal | `db1060f2e5d385bed45ff6bd5810956bfc4b5cac2a48d7f4a4e3d0425479670a` |
+| ARM64 | `ac6268c4022a691e6ec1bdd79e61d6f042041c4e82132e2116cd5682eda265bf` |
+| ARM32 | `eb47ac218be0ab3d347be109932a15e6075ed60879e013b299887146cd19161b` |
+| Universal | `b4b411d2fdfa4e989603f2bb536a2615abef61b7debab5ccb56eeb5597e0a1d6` |
 
 ## Use
 
-1. Install the downloaded APK. It uses the original Waymark package and signing certificate, so Android can install it over the earlier 1.0 through 5.1 APK. Waymark clears any old API key from its preferences on launch.
-2. Open a GeoGuessr round. In Waymark, enable **Spoken guesses** and **Automatic scans**, then turn up media volume. Enable **Strong matches only** to silence tentative countries and terrain-only directions. When the country is strong, this setting keeps supported place names and directions from signs. Leave it off for more frequent speech. Very weak country matches stay in the notification either way. Install an offline English voice in Android's text-to-speech settings if needed. Android's chosen speech service handles spoken text under its own settings.
+1. Install the downloaded APK. It uses the original Waymark package and signing certificate, so Android can install it over the earlier 1.0 through 5.2 APK. Waymark clears any old API key from its preferences on launch.
+2. Open a GeoGuessr round. In Waymark, enable **Spoken guesses** and **Automatic scans**, then turn up media volume. **Strong matches only** defaults to on. Check that it is enabled after updating, since Waymark respects an earlier explicit choice. This setting silences tentative countries and terrain-only directions. When the country is strong, this setting keeps supported place names and directions from signs. When an automatic result is tentative, the notification prompts you to turn or zoom in. A manual scan can still show the tentative guess. Turn the filter off to hear more guesses. Install an offline English voice in Android's text-to-speech settings if needed. Android's chosen speech service handles spoken text under its own settings.
 3. Tap **Start sharing**, allow notifications and approve Android screen capture. Share only GeoGuessr where offered. To test a saved screenshot, share the gallery app and open the picture full-screen with controls hidden. Only the app selected in the Android picker is visible in single-app sharing mode. Full-screen sharing can include other apps, so stop before switching away. Protected windows may appear blank.
-4. Return to the panorama. Landscape orientation works best. The first nonblank frame starts a scan immediately. Speech starts as soon as the result and Android voice are ready. Automatic scans repeat every 10 seconds, even when the view stays the same. If the view changes substantially during analysis, the app discards the old result and retries automatically. A major change before delayed speech also cancels that announcement. Hold still briefly after turning. Hidden screens, weak clues and recognized round summaries can leave a gap.
-5. Expand the silent notification for the latest estimate, **Scan** and **Stop**. To read a sign, center it, zoom until the letters are clear and tap **Scan**. Close the shade immediately. Capture starts about two seconds after the tap to give you time to get back to the game. Manual scans bypass and restart the 10-second timer. For manual-only use, turn off automatic scans before sharing.
+4. Return to the panorama. Landscape orientation works best. The first nonblank frame starts a scan immediately. Speech starts as soon as a qualifying result and Android voice are ready. Waymark scans an unchanged panorama every 15 seconds. With the strong filter on, a different angle held steady for one second can trigger a fresh check as soon as five seconds after the last scan. Each check starts a new scan interval. If the view changes substantially during analysis, the app discards the old result and retries automatically. A major change before delayed speech also cancels that announcement. Hold still briefly after turning. Hidden screens, weak clues and recognized round summaries can leave a gap.
+5. Expand the silent notification for the latest estimate, **Scan** and **Stop**. To read a sign, center it, zoom until the letters are clear and tap **Scan**. Close the shade immediately. Capture starts about two seconds after the tap to give you time to get back to the game. Manual scans bypass and restart the 15-second timer. For manual-only use, turn off automatic scans before sharing.
 6. To improve an estimate in the same round, tap **Add view** in the notification **before** turning. Close the shade and turn to a different direction, then hold still for a second. The app waits up to about 14 seconds for the angle to change and settle. You can combine up to four angles. The button expires 45 seconds after each result. Both **Scan** and a new automatic scan begin a fresh estimate.
 7. Tap the notification after a result to see the main crop used for country recognition. A small copy of the last completed crop stays in memory during sharing. The sign reader can use more of the image. If the crop shows a menu, return to the panorama and tap **Scan**.
 8. Tap **Stop** when finished. Turning the screen off also ends sharing. Waymark clears the preview and keeps no screenshot files. Android may retain results in notification history.
@@ -40,13 +40,15 @@ The [DINOv3 ConvNeXt-Small country classifier](https://huggingface.co/Simon-Kotc
 
 ## Timing
 
-Automatic speech is spaced 10 seconds apart. A slow scan or speech engine can delay playback. Only the newest pending guess is kept. **Stop** cancels queued speech. **Add view** pauses the regular timer while waiting for a different, steady angle.
+Automatic announcements are at least 15 seconds apart. A strong result found early waits for the next audio slot while the scene stays current. If nothing qualifies, the app stays silent. A slow scan or speech engine can delay playback. Only the newest pending guess is kept. **Stop** cancels queued speech. **Add view** pauses the regular timer while waiting for a different, steady angle.
 
 The seconds in the notification measure time from submitting the captured frame to preparing the result, including any remaining model loading. The time excludes waiting for a stable scene, the manual countdown, notification rendering and speech playback. Phone speed, heat and sign density all affect it.
 
 With two CPU threads on the development machine, version 5.2 loaded in 1.430 seconds and processed the first image in 1.810 seconds. Across the next 15 images, median analysis time was 1.396 seconds and the 90th percentile was 1.752 seconds. These were the first 16 images in the single-view sample. Android speed will vary.
 
 ## Checks
+
+Version 5.3 changes capture scheduling and the default filter. It retains the 5.2 models, scoring rules and confidence threshold. The accuracy results below are from 5.2.
 
 The desktop checks use the Android project's Java code and packaged ONNX weights. A wrong or missing country counts as a miss. Strong results are a subset, so their accuracy and coverage must be read together. These tests do not measure live capture or speech on a physical phone.
 
@@ -73,7 +75,7 @@ All four rows use the same 50 [World StreetView 500k](https://huggingface.co/dat
 | 3 | 24/50 (48.00%) | 15/20 (75.00%) | 40.0% |
 | 4 | 23/50 (46.00%) | 13/16 (81.25%) | 32.0% |
 
-With the default speech settings on the first angle, 18 of the 50 estimates included a direction. Of those, 9 had the right country and 3 matched both country and compass area. The reference area uses the panorama coordinates and the coarse sectors in [cities.py](tools/cities.py). This small check is a reminder to treat terrain directions as rough hints. A readable place name is more useful.
+With the strong filter off on the first angle, 18 of the 50 estimates included a direction. Of those, 9 had the right country and 3 matched both country and compass area. The reference area uses the panorama coordinates and the coarse sectors in [cities.py](tools/cities.py). This small check is a reminder to treat terrain directions as rough hints. A readable place name is more useful.
 
 The desktop smoke test checks eight synthetic signs, including Interstate 95, the Eiffel Tower, Marseille, Mendoza, Cancún, Surabaya, Иркутск and Казань. Three sample landscape photos produced identical guesses and speech when tested with and without black margins in a simulated portrait layout.
 

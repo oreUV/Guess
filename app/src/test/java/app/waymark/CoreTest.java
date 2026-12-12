@@ -22,26 +22,26 @@ public class CoreTest {
         SceneGate gate = new SceneGate();
         gate.observe(a,300);
         for (int i=0;i<60;i++) {
-            long due=300+i*10000L;
+            long due=300+i*15000L;
             assertTrue(gate.ready(due,false));
             gate.submitted(due);
-            assertFalse(gate.ready(due+9999,false));
-            assertEquals(1,gate.pollDelay(due+9999));
+            assertFalse(gate.ready(due+14999,false));
+            assertEquals(1,gate.pollDelay(due+14999));
             assertEquals(350,gate.pollDelay(due+500));
         }
         gate.resetView();
-        assertFalse(gate.ready(650000,true));
-        assertFalse(gate.ready(650000,false));
+        assertFalse(gate.ready(950000,true));
+        assertFalse(gate.ready(950000,false));
     }
 
     @Test public void automaticDeadlineDoesNotWaitForMotionToStop() {
         SceneGate gate = new SceneGate();
         gate.observe(a,0);
         gate.submitted(0);
-        gate.observe(b,9999);
-        assertFalse(gate.ready(9999,false));
-        assertTrue(gate.ready(10000,false));
-        assertFalse(gate.changedAndStill(10000));
+        gate.observe(b,14999);
+        assertFalse(gate.ready(14999,false));
+        assertTrue(gate.ready(15000,false));
+        assertFalse(gate.changedAndStill(15000));
     }
 
     @Test public void manualRequestBypassesAndRestartsTimer() {
@@ -50,8 +50,8 @@ public class CoreTest {
         gate.submitted(2000);
         assertTrue(gate.ready(3000,true));
         gate.submitted(3000);
-        assertFalse(gate.ready(12000,false));
-        assertTrue(gate.ready(13000,false));
+        assertFalse(gate.ready(17999,false));
+        assertTrue(gate.ready(18000,false));
     }
 
     private static Gazetteer places;
@@ -226,7 +226,7 @@ public class CoreTest {
         gate.observe(a,100);
         gate.submitted(100);
         gate.observe(new int[]{0,0},3000);
-        assertFalse(gate.ready(10100,false));
+        assertFalse(gate.ready(15100,false));
         gate.observe(b,20700);
         assertTrue(gate.ready(20700,false));
         gate.submitted(20700);
@@ -367,7 +367,7 @@ public class CoreTest {
         assertNull(new Frame(new int[360*800],360,800).content());
     }
 
-    @Test public void invalidationIsPermanentAndRetryDoesNotWaitTenSeconds() {
+    @Test public void invalidationIsPermanentAndRetryDoesNotWaitFifteenSeconds() {
         SceneGate gate=new SceneGate();
         gate.observe(a,100);
         java.util.function.BooleanSupplier first=gate.submitted(100);
@@ -429,5 +429,25 @@ public class CoreTest {
         assertEquals("My guess is Italy.",locked.announcement(true));
         Estimate city=places.estimate("France",.98f,Collections.singletonList("Marseille"));
         assertTrue(city.withConfidence(city.detail,true,"France").announcement(true).contains("southern France"));
+    }
+
+    @Test public void onlySettledNewAnglesCanTriggerAnEarlyCheck() {
+        SceneGate gate=new SceneGate();
+        gate.observe(a,0);
+        gate.submitted(0);
+        assertFalse(gate.newAngleReady(5000));
+        gate.observe(b,4100);
+        assertFalse(gate.newAngleReady(5000));
+        assertTrue(gate.newAngleReady(5100));
+        gate.submitted(5100);
+        gate.observe(a,5400);
+        assertFalse(gate.newAngleReady(10099));
+        assertTrue(gate.newAngleReady(10100));
+        gate.submitted(10100);
+        assertFalse(gate.newAngleReady(15100));
+        assertFalse(gate.ready(25099,false));
+        assertTrue(gate.ready(25100,false));
+        gate.resetView();
+        assertFalse(gate.newAngleReady(30000));
     }
 }

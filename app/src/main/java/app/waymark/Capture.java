@@ -26,6 +26,7 @@ final class Capture extends MediaProjection.Callback {
     private final Handler handler;
     private final Listener listener;
     private final int dpi;
+    private final boolean strongOnly;
     private final SceneGate gate = new SceneGate();
     private VirtualDisplay display;
     private ImageReader reader;
@@ -33,12 +34,13 @@ final class Capture extends MediaProjection.Callback {
     private boolean visible = true, busy, closed, automatic;
     private long manualAt, compareAt;
 
-    Capture(MediaProjection projection, Handler handler, Listener listener, int dpi, boolean auto) {
+    Capture(MediaProjection projection, Handler handler, Listener listener, int dpi, boolean auto, boolean strongOnly) {
         this.projection = projection;
         this.handler = handler;
         this.listener = listener;
         this.dpi = dpi;
         automatic = auto;
+        this.strongOnly = strongOnly;
     }
 
     void begin(int w, int h) {
@@ -84,7 +86,7 @@ final class Capture extends MediaProjection.Callback {
 
     void waiting() {
         listener.status(automatic ? "Waiting for the game" : "Manual scans",
-                automatic ? "The first view is scanned immediately, then every 10 seconds." : "Tap Scan and return to the panorama.");
+                automatic ? "First scan immediately. Audio updates every 15 seconds when ready." : "Tap Scan and return to the panorama.");
     }
 
     void request() {
@@ -123,7 +125,9 @@ final class Capture extends MediaProjection.Callback {
             boolean manual = manualAt != 0 && time >= manualAt;
             boolean auto = automatic && manualAt == 0 && compareAt == 0;
             boolean add = compareAt != 0 && time >= compareAt && gate.changedAndStill(time);
-            if (!busy && current != null && (add || ((auto || manual) && gate.ready(time,manual)))) {
+            boolean scan = manual && gate.ready(time,true);
+            boolean fresh = auto && (gate.ready(time,false) || (strongOnly && gate.newAngleReady(time)));
+            if (!busy && current != null && (add || scan || fresh)) {
                 busy = true;
                 compareAt = 0;
                 BooleanSupplier valid=gate.submitted(time);

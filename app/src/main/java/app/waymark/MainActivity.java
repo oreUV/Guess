@@ -95,7 +95,7 @@ public final class MainActivity extends Activity {
         divider();
         toggle("Strong matches only", "Keep tentative guesses silent", "strong");
         divider();
-        toggle("Automatic scans", "Every 10 seconds, even if still", "auto");
+        toggle("Automatic scans", "15-second audio interval", "auto");
         divider();
         LinearLayout engine = settingRow();
         LinearLayout labels = column();
@@ -179,7 +179,7 @@ public final class MainActivity extends Activity {
         line.addView(labels,new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
         Switch control = new Switch(this);
         control.setContentDescription(title);
-        control.setChecked(prefs.getBoolean(setting,!"strong".equals(setting)));
+        control.setChecked(prefs.getBoolean(setting,true));
         control.setOnCheckedChangeListener((v,checked) -> prefs.edit().putBoolean(setting,checked).apply());
         line.addView(control);
         line.setOnClickListener(v -> control.toggle());
@@ -205,7 +205,7 @@ public final class MainActivity extends Activity {
         status.setBackground(round(live ? 0xff18483f : PANEL,22));
         heading.setText(live ? GuideService.title : "Screen guide");
         detail.setText(live ? GuideService.detail :
-                "Hear guesses like “southern France” when clues agree. Tap the notification to see the last scan.");
+                "Hold the view steady. If no match comes through, turn toward a sign. Tap the notification to see the last scan.");
         primary.setText(live ? "Stop sharing" : "Start sharing");
         primary.setBackground(new RippleDrawable(ColorStateList.valueOf(0x26091c21),
                 round(live ? PEACH : MINT,18),null));
@@ -242,7 +242,7 @@ public final class MainActivity extends Activity {
             return;
         }
         String mode = prefs.getBoolean("auto",true)
-                ? "Scanning starts when the game is visible and repeats every 10 seconds, even on the same view."
+                ? "Waymark scans the first visible view and checks again after 15 seconds. Strong mode can check new angles sooner. Automatic audio is spaced at least 15 seconds apart."
                 : "Use Scan or Add view in the notification to capture a frame.";
         new AlertDialog.Builder(this).setTitle("Share the game screen")
                 .setMessage(mode + " Recognition runs on your phone. The latest crop stays in memory until you stop. No images are uploaded.\n\n"
