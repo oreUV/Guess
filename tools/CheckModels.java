@@ -50,7 +50,11 @@ public class CheckModels {
                 {"CANCUN","Cancún, Mexico","Yucatán","eastern Mexico"},
                 {"SURABAYA","Surabaya, Indonesia","Java","southern Indonesia"},
                 {"ИРКУТСК","Irkutsk, Russia","Baikal","southeastern Russia"},
-                {"КАЗАНЬ","Kazan, Russia","Volga","western Russia"}
+                {"КАЗАНЬ","Kazan, Russia","Tatarstan","western Russia"},
+                {"TORONTO","Toronto, Canada","Ontario","southeastern Canada"},
+                {"BENGALURU","Bengaluru, India","Karnataka","southern India"},
+                {"SEATTLE","Seattle, United States","Washington","northwestern United States"},
+                {"TEXAS","Texas, United States","Texas","southern United States"}
             };
             int failures=0;
             for (String[] target:targets) {

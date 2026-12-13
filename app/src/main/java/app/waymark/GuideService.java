@@ -34,7 +34,11 @@ public final class GuideService extends Service implements Capture.Listener {
     private final ExecutorService inference = Executors.newSingleThreadExecutor();
     private final AtomicBoolean ending = new AtomicBoolean();
     private Vision vision;
-    private final Vision.Round round=new Vision.Round(); // inference thread only
+    private Vision.Round collecting=new Vision.Round(); // inference thread only
+    private long collectingUntil;
+    private Vision.Round lastRound=new Vision.Round(); // immutable snapshot on the main thread
+    private long pendingDeadline,closedThrough,spokenThrough;
+    private Runnable publishPending;
     private boolean strongOnly;
     private long canAddUntil;
     private final Runnable expire=() -> {
@@ -87,9 +91,9 @@ public final class GuideService extends Service implements Capture.Listener {
                 frames.start();
                 worker = new Handler(frames.getLooper());
                 SharedPreferences prefs = getSharedPreferences("guide",MODE_PRIVATE);
-                strongOnly=prefs.getBoolean("strong",true);
+                strongOnly=prefs.getBoolean("strict",false);
                 capture = new Capture(projection,worker,this,getResources().getDisplayMetrics().densityDpi,
-                        prefs.getBoolean("auto",true),strongOnly);
+                        prefs.getBoolean("auto",true));
                 if (prefs.getBoolean("voice",true)) initVoice();
                 registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
                 receiverRegistered = true;
@@ -215,42 +219,93 @@ public final class GuideService extends Service implements Capture.Listener {
         return Bitmap.createBitmap(frame.thumbnail(crop,width,height),width,height,Bitmap.Config.ARGB_8888);
     }
 
-    @Override public void submit(Frame frame,boolean add,boolean automaticScan,BooleanSupplier valid) {
+    // The capture thread closes the window independently of inference. Keep
+    // the latest completed aggregate so a last slow crop cannot delay speech.
+    @Override public void finishWindow(long deadline) {
+        main.post(() -> {
+            if (ending.get()) return;
+            closedThrough=deadline;
+            if (pendingDeadline==deadline && publishPending!=null) {
+                publishPending.run();
+                publishPending=null;
+            }
+        });
+    }
+
+    void schedule(long deadline,Runnable publish) {
+        if (deadline==0) { publish.run(); return; }
+        if (deadline<=spokenThrough) return;
+        Runnable once=() -> {
+            spokenThrough=deadline;
+            publish.run();
+        };
+        if (deadline<=closedThrough) once.run();
+        else {
+            pendingDeadline=deadline;
+            publishPending=once;
+        }
+    }
+
+    @Override public void submit(Frame frame,boolean add,long deadline,BooleanSupplier valid) {
         if (ending.get()) return;
         long started=SystemClock.elapsedRealtime();
-        status("Reading the scene", "Checking the view and signs on this phone…");
-        inference.execute(() -> {
-            try {
-                if (ending.get()) return;
-                if (vision == null) vision = new Vision(name -> getAssets().open(name));
-                Frame content=frame.content();
-                Estimate result=vision.analyzeContent(content,ending,round,add);
-                Bitmap snapshot=thumbnail(content);
-                int views=round.size();
-                main.post(() -> {
-                    if (ending.get()) return;
-                    if (!valid.getAsBoolean()) {
-                        status("View changed","Hold the scene steady for the next scan.");
-                        worker.post(() -> capture.finished(true));
+        boolean auto=deadline!=0;
+        if (!auto) status("Reading the scene","Checking the view and signs on this phone…");
+        else main.post(() -> {
+            if (!ending.get() && preview==null)
+                status("Reading the scene","Pause briefly at each angle. I’ll combine up to four views.");
+        });
+        main.post(() -> {
+            if (ending.get()) return;
+            Vision.Round manual=add?lastRound.copy():new Vision.Round();
+            inference.execute(() -> {
+                boolean menu=false;
+                try {
+                    if (ending.get() || !valid.getAsBoolean()) return;
+                    if (vision==null) vision=new Vision(name -> getAssets().open(name));
+                    if (auto && collectingUntil!=deadline) {
+                        collecting=new Vision.Round();
+                        collectingUntil=deadline;
+                    }
+                    Vision.Round round=auto?collecting:manual;
+                    Frame content=frame.content();
+                    Estimate result=vision.analyzeContent(content,ending,round,round.size()>0);
+                    if (result.title.equals("Waiting for a street view")) {
+                        main.post(() -> {
+                            if (!valid.getAsBoolean() || ending.get()) return;
+                            publishPending=null;
+                            speech.cancel();
+                            lastRound=new Vision.Round();
+                            preview=null;
+                            status(result.title,result.detail);
+                        });
+                        collectingUntil=0;
+                        menu=true;
                         return;
                     }
-                    preview=snapshot;
-                    if (voice!=null && !voiceFailed)
-                        speech.offer(result.announcement(strongOnly),automaticScan,valid);
+                    Vision.Round snapshot=round.copy();
+                    Bitmap crop=thumbnail(content);
                     double seconds=(SystemClock.elapsedRealtime()-started)/1000d;
-                    String count=views>1 ? views+" views  ·  " : "";
-                    boolean street=!result.title.equals("Waiting for a street view");
-                    boolean searching=strongOnly && automaticScan && street && !result.strong;
-                    String heading=searching ? "No strong match yet" : result.title;
-                    String detail=searching ? "Turn or zoom in on a sign, then hold still" : result.detail;
-                    display(heading,count+detail+String.format(Locale.US,"  ·  %.1f s",seconds),
-                            views<4 && street);
-                    worker.post(() -> capture.finished(false));
-                });
-            } catch (Exception | LinkageError error) {
-                status("Couldn’t analyze the view", "Restart sharing and try a clear street view.");
-                if (!ending.get()) worker.post(() -> capture.finished(false));
-            }
+                    main.post(() -> {
+                        if (ending.get() || !valid.getAsBoolean()) return;
+                        schedule(deadline,() -> {
+                            if (ending.get() || !valid.getAsBoolean()) return;
+                            preview=crop;
+                            lastRound=snapshot;
+                            if (voice!=null && !voiceFailed)
+                                speech.offer(result.announcement(strongOnly),auto,valid);
+                            String count=snapshot.size()>1?snapshot.size()+" views  ·  ":"";
+                            display(result.title,count+result.detail+String.format(Locale.US,"  ·  %.1f s",seconds),
+                                    snapshot.size()<4);
+                        });
+                    });
+                } catch (Exception | LinkageError error) {
+                    status("Couldn’t analyze the view","Restart sharing and try a clear street view.");
+                } finally {
+                    boolean reset=menu;
+                    if (!ending.get()) worker.post(() -> capture.finished(reset));
+                }
+            });
         });
     }
 
@@ -260,6 +315,7 @@ public final class GuideService extends Service implements Capture.Listener {
 
     @Override public void onDestroy() {
         ending.set(true);
+        publishPending=null;
         speech.cancel();
         main.removeCallbacks(expire);
         if (receiverRegistered) unregisterReceiver(screenOff);

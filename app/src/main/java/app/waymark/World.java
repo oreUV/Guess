@@ -228,6 +228,10 @@ final class World {
     }
 
     Guess combine(float[] scores,float[] similarity,List<String> words) {
+        return combine(scores,similarity,words,null);
+    }
+
+    Guess combine(float[] scores,float[] similarity,List<String> words,String roadCountry) {
         Evidence votes=new Evidence();
         for (String sign:words) votes.read(sign);
         votes.inspect(similarity);
@@ -253,6 +257,16 @@ final class World {
             if (total>max) { runner=max; max=total; best=i; }
             else runner=Math.max(runner,total);
         }
+        // The closed-set classifier has Canada but no US label. Compare
+        // the independent image embeddings before accepting a Canadian prior.
+        int us=codes.get("US"),canada=codes.get("CA");
+        if ("India".equals(roadCountry) && best!=codes.get("IN") && votes.text[best]<1.5f
+                && !(visual[best]>.7f && (best==codes.get("TH") || best==codes.get("ID") || best==codes.get("MY"))))
+            return new Guess("India",.45f,"Indian streetscape match");
+        if (best!=us && votes.text[best]<1.5f && ("United States".equals(roadCountry)
+                || ((best==canada || visual[best]<.45f) && top==us && similarity[us]>.25f && gap>.009f)
+                || (best==canada && votes.text[us]>0 && similarity[us]>similarity[canada]+.01f)))
+            return new Guess("United States",.45f,"US streetscape match");
         String sign=votes.sign[best],feature=votes.feature[best];
         String reason=sign==null?feature:feature==null?sign:sign+" · "+feature;
         float support=visual[best];

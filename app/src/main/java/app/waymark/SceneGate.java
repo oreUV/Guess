@@ -1,54 +1,73 @@
 package app.waymark;
 
-/** Exclude blank frames. Regular scans also work on an unchanged panorama. */
-final class SceneGate {
-    static final long INTERVAL = 15_000L;
-    private static final long RECHECK = INTERVAL/3;
-    private int[] anchor, submitted;
-    private long stableSince, nextAuto, nextCheck;
+import java.util.function.BooleanSupplier;
 
-    private volatile long revision;
-    private boolean pending;
+/** One fixed collection window per automatic guess. Panning never moves its deadline. */
+final class SceneGate {
+    static final long INTERVAL=20_000L;
+    private static final long FIRST=18_000L;
+    private final int[][] views=new int[4][];
+    private int count;
+    private int[] anchor,submitted;
+    private long stableSince,start,deadline,nextCheck;
+    private volatile long session,revision;
+
+    void cancelWindow() {
+        session++;
+        deadline=0;
+        count=0;
+    }
 
     void resetView() {
         anchor=null;
-        invalidate();
+        submitted=null;
+        revision++;
+        cancelWindow();
     }
 
-    private void invalidate() {
-        if (pending) revision++;
-        pending=false;
-    }
-
-    void retry(long now) {
-        nextAuto=nextCheck=now+350;
-    }
-
-    void observe(int[] pixels, long now) {
-        if (blank(pixels)) {
-            resetView();
-            return;
-        }
-        if (pending && distance(submitted,pixels)>=35) invalidate();
-        if (anchor == null || distance(anchor, pixels) > 12) {
-            anchor = pixels;
-            stableSince = now;
+    void observe(int[] pixels,long now) {
+        if(blank(pixels)) { resetView(); return; }
+        if(submitted!=null && distance(submitted,pixels)>=35) revision++;
+        if(anchor==null || distance(anchor,pixels)>12) {
+            anchor=pixels;
+            stableSince=now;
         }
     }
 
-    boolean ready(long now, boolean manual) {
-        return anchor != null && (manual || now >= nextAuto);
+    long deadline() { return deadline; }
+    boolean visible() { return anchor!=null; }
+
+    // Return the deadline just closed, even when inference is still busy.
+    long advance(long now) {
+        if(anchor==null || (deadline!=0 && now<deadline)) return 0;
+        long ended=deadline;
+        start=ended==0 ? now : ended;
+        deadline=ended==0 ? now+FIRST : ended+INTERVAL;
+        if(deadline<=now) { start=now; deadline=now+INTERVAL; }
+        count=0;
+        nextCheck=now;
+        return ended;
     }
 
-    // Between regular scans a newly settled angle can supply better clues.
-    // Never use identical frames as corroboration, or merge different rounds.
-    boolean newAngleReady(long now) {
-        return now>=nextCheck && changedAndStill(now);
+    boolean automaticReady(long now) {
+        if(anchor==null || deadline==0 || now<nextCheck || count==views.length) return false;
+        if(now>=deadline-2500) return false;
+        // For continuous movement, still try one frame in the first few seconds.
+        if(now-stableSince<650 && (count>0 || now-start<3500)) return false;
+        for(int i=0;i<count;i++) if(distance(views[i],anchor)<20) return false;
+        return true;
     }
 
-    // Wake at the deadline even when it falls between two frame polls.
+    BooleanSupplier collected(long now) {
+        views[count++]=anchor;
+        submitted=anchor;
+        nextCheck=now+2000;
+        long id=session;
+        return () -> id==session;
+    }
+
     long pollDelay(long now) {
-        return nextAuto>now ? Math.min(350L,nextAuto-now) : 350L;
+        return deadline==0 ? 250 : Math.max(1,Math.min(250,deadline-now));
     }
 
     boolean changedAndStill(long now) {
@@ -56,12 +75,10 @@ final class SceneGate {
                 && distance(anchor,submitted)>=30;
     }
 
-    // Check again when inference ends and just before delayed audio starts.
-    java.util.function.BooleanSupplier submitted(long now) {
-        submitted = anchor;
-        nextAuto = now + INTERVAL;
-        nextCheck = now + RECHECK;
-        pending=true;
+    // A manual scan still refers to just the requested angle.
+    BooleanSupplier submitted(long now) {
+        cancelWindow();
+        submitted=anchor;
         long id=++revision;
         return () -> revision==id;
     }

@@ -11,47 +11,50 @@ public class CoreTest {
     private final int[] a = {0xff334455,0xff8899aa};
     private final int[] b = {0xffcceeff,0xff102030};
 
-    @Test public void rejectsBlankEvenOnDemand() {
-        SceneGate gate = new SceneGate();
+    @Test public void blankNeverStartsTheTimer() {
+        SceneGate gate=new SceneGate();
         gate.observe(new int[]{0,0},100);
-        assertFalse(gate.ready(6000,true));
-        assertFalse(gate.ready(6000,false));
+        assertEquals(0,gate.advance(6000));
+        assertEquals(0,gate.deadline());
+        assertFalse(gate.automaticReady(6000));
     }
 
-    @Test public void firstViewAndRepeatsAreImmediateAtDeadline() {
-        SceneGate gate = new SceneGate();
+    @Test public void fixedCadenceEvenWhenStationary() {
+        SceneGate gate=new SceneGate();
         gate.observe(a,300);
-        for (int i=0;i<60;i++) {
-            long due=300+i*15000L;
-            assertTrue(gate.ready(due,false));
-            gate.submitted(due);
-            assertFalse(gate.ready(due+14999,false));
-            assertEquals(1,gate.pollDelay(due+14999));
-            assertEquals(350,gate.pollDelay(due+500));
+        gate.advance(300);
+        for(int i=0;i<60;i++) {
+            long due=18300+i*20000L;
+            assertEquals(due,gate.deadline());
+            assertTrue(gate.automaticReady(due-16000));
+            gate.collected(due-16000);
+            assertFalse(gate.automaticReady(due-12000));
+            assertEquals(1,gate.pollDelay(due-1));
+            assertEquals(due,gate.advance(due));
         }
-        gate.resetView();
-        assertFalse(gate.ready(950000,true));
-        assertFalse(gate.ready(950000,false));
     }
 
-    @Test public void automaticDeadlineDoesNotWaitForMotionToStop() {
-        SceneGate gate = new SceneGate();
+    @Test public void motionCannotStarveFirstFrame() {
+        SceneGate gate=new SceneGate();
         gate.observe(a,0);
-        gate.submitted(0);
-        gate.observe(b,14999);
-        assertFalse(gate.ready(14999,false));
-        assertTrue(gate.ready(15000,false));
-        assertFalse(gate.changedAndStill(15000));
+        gate.advance(0);
+        gate.observe(b,3499);
+        assertFalse(gate.automaticReady(3499));
+        assertTrue(gate.automaticReady(3500));
+        gate.collected(3500);
+        gate.observe(a,17999);
+        assertEquals(18000,gate.advance(18000));
     }
 
-    @Test public void manualRequestBypassesAndRestartsTimer() {
-        SceneGate gate = new SceneGate();
+    @Test public void manualScanCancelsPriorWindow() {
+        SceneGate gate=new SceneGate();
         gate.observe(a,1);
-        gate.submitted(2000);
-        assertTrue(gate.ready(3000,true));
+        gate.advance(1);
+        java.util.function.BooleanSupplier valid=gate.collected(900);
         gate.submitted(3000);
-        assertFalse(gate.ready(17999,false));
-        assertTrue(gate.ready(18000,false));
+        assertFalse(valid.getAsBoolean());
+        gate.advance(3200);
+        assertEquals(21200,gate.deadline());
     }
 
     private static Gazetteer places;
@@ -224,13 +227,14 @@ public class CoreTest {
     @Test public void hiddenOrBlankScreenCannotReplayStaleGuess() {
         SceneGate gate=new SceneGate();
         gate.observe(a,100);
-        gate.submitted(100);
+        gate.advance(100);
+        java.util.function.BooleanSupplier valid=gate.collected(800);
         gate.observe(new int[]{0,0},3000);
-        assertFalse(gate.ready(15100,false));
+        assertFalse(valid.getAsBoolean());
+        assertEquals(0,gate.deadline());
         gate.observe(b,20700);
-        assertTrue(gate.ready(20700,false));
-        gate.submitted(20700);
-        assertFalse(gate.ready(20701,false));
+        gate.advance(20700);
+        assertEquals(38700,gate.deadline());
     }
 
     @Test public void secondAngleMustChangeAndSettle() {
@@ -367,7 +371,7 @@ public class CoreTest {
         assertNull(new Frame(new int[360*800],360,800).content());
     }
 
-    @Test public void invalidationIsPermanentAndRetryDoesNotWaitFifteenSeconds() {
+    @Test public void manualInvalidationSurvivesReturningToSameAngle() {
         SceneGate gate=new SceneGate();
         gate.observe(a,100);
         java.util.function.BooleanSupplier first=gate.submitted(100);
@@ -376,9 +380,6 @@ public class CoreTest {
         gate.observe(b,800);
         gate.observe(a,1150);
         assertFalse(first.getAsBoolean());
-        gate.retry(1200);
-        assertFalse(gate.ready(1549,false));
-        assertTrue(gate.ready(1550,false));
         java.util.function.BooleanSupplier next=gate.submitted(1550);
         gate.resetView();
         assertFalse(next.getAsBoolean());
@@ -431,23 +432,90 @@ public class CoreTest {
         assertTrue(city.withConfidence(city.detail,true,"France").announcement(true).contains("southern France"));
     }
 
-    @Test public void onlySettledNewAnglesCanTriggerAnEarlyCheck() {
+    @Test public void turnsKeepEarlierEvidenceAndDoNotMoveDeadline() {
         SceneGate gate=new SceneGate();
         gate.observe(a,0);
-        gate.submitted(0);
-        assertFalse(gate.newAngleReady(5000));
-        gate.observe(b,4100);
-        assertFalse(gate.newAngleReady(5000));
-        assertTrue(gate.newAngleReady(5100));
-        gate.submitted(5100);
-        gate.observe(a,5400);
-        assertFalse(gate.newAngleReady(10099));
-        assertTrue(gate.newAngleReady(10100));
-        gate.submitted(10100);
-        assertFalse(gate.newAngleReady(15100));
-        assertFalse(gate.ready(25099,false));
-        assertTrue(gate.ready(25100,false));
-        gate.resetView();
-        assertFalse(gate.newAngleReady(30000));
+        gate.advance(0);
+        assertTrue(gate.automaticReady(750));
+        java.util.function.BooleanSupplier first=gate.collected(750);
+        gate.observe(b,2200);
+        assertFalse(gate.automaticReady(2600));
+        assertTrue(gate.automaticReady(3000));
+        gate.collected(3000);
+        assertTrue(first.getAsBoolean());
+        gate.observe(a,5000);
+        assertFalse(gate.automaticReady(6000));
+        assertEquals(18000,gate.advance(18000));
+        assertTrue(first.getAsBoolean());
+        assertTrue(gate.automaticReady(18500));
+    }
+
+    @Test public void geographyTableCoversAllProfiles() throws Exception {
+        java.util.Set<String> known=new java.util.HashSet<>();
+        for(String row:Vision.lines(source,"directions.tsv")) known.add(row.split("[|]")[0]);
+        java.util.Map<String,Integer> counts=new java.util.HashMap<>();
+        for(String row:Vision.lines(source,"areas.tsv")) {
+            String[] f=row.split("\t",-1);
+            known.add(f[1]);
+            if(!f[2].isEmpty()) counts.put(f[1],counts.getOrDefault(f[1],0)+1);
+        }
+        for(String row:countries) assertTrue(row,known.contains(row.split("\t")[1]));
+        assertEquals(51,(int)counts.get("United States"));
+        assertEquals(13,(int)counts.get("Canada"));
+        assertEquals(36,(int)counts.get("India"));
+        assertEquals(83,(int)counts.get("Russia"));
+    }
+
+    @Test public void stateEvidenceOverridesUnrelatedVisualGuess() throws Exception {
+        Areas areas=new Areas(source);
+        for(String[] test:new String[][]{{"Karnataka","Karnataka","southern India"},
+                {"Москва","Moscow","western Russia"},{"Austin TX 78701","Texas","southern United States"},
+                {"Ottawa ON K1A 0B1","Ontario","southeastern Canada"},
+                {"British Columbia","British Columbia","western Canada"},
+                {"Казань","Tatarstan","western Russia"},{"Bengaluru","Karnataka","southern India"},
+                {"New York City","New York","northeastern United States"}}) {
+            Estimate result=areas.refine(Estimate.country("France",.9f),view(.8f,test[0]));
+            assertTrue(result.speech,result.speech.contains(test[1]));
+            assertTrue(result.speech,result.speech.contains(test[2]));
+        }
+    }
+
+    @Test public void roadHintsAreTentativeAndYieldToDistinctiveSigns() {
+        World.Guess india=world.combine(local("Japan"),similarity(),Collections.emptyList(),"India");
+        assertEquals("India",india.country);
+        assertTrue(india.support<.7f);
+        World.Guess sign=world.combine(local("Japan"),similarity(),
+                Collections.singletonList("www.vegagerdin.is"),"India");
+        assertEquals("Iceland",sign.country);
+        World.Guess us=world.combine(local("Canada"),similarity(),Collections.emptyList(),"United States");
+        assertEquals("United States",us.country);
+        assertTrue(us.support<.7f);
+    }
+
+    @Test public void noStateFromBarePostalAbbreviation() throws Exception {
+        Areas areas=new Areas(source);
+        Estimate prior=Estimate.country("France",.8f);
+        assertSame(prior,areas.refine(prior,view(.2f,"IN")));
+    }
+
+    @Test public void sceneryProducesTentativeSubdivisionsForEachLargeCountry() throws Exception {
+        Areas areas=new Areas(source);
+        for(String country:new String[]{"United States","Canada","India","Russia"}) {
+            float[] vector=new float[512];
+            try(java.io.DataInputStream in=new java.io.DataInputStream(
+                    new java.io.BufferedInputStream(source.open("areas.bin")))) {
+                for(String line:Vision.lines(source,"areas.tsv")) {
+                    for(int i=0;i<512;i++) vector[i]=in.readByte()/500f;
+                    String[] f=line.split("\t");
+                    if(!f[1].equals(country)) continue;
+                    Vision.View v=new Vision.View(new float[55],vector,vector,Collections.emptyList());
+                    Estimate guess=areas.refine(Estimate.country(country,.2f),v);
+                    assertTrue(guess.speech,guess.speech.contains(f[2]));
+                    assertTrue(guess.speech,guess.speech.contains(Directions.area(country,f[3])));
+                    assertFalse(guess.strong);
+                    break;
+                }
+            }
+        }
     }
 }

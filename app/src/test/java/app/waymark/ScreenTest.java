@@ -133,19 +133,19 @@ public class ScreenTest {
         service.onDestroy();
     }
 
-    @Test public void timerSpeaksFirstGuessNowAndThenAtFifteenSeconds() {
+    @Test public void timerSpeaksFirstGuessNowAndThenAtTwentySeconds() {
         java.util.List<String> calls=new java.util.ArrayList<>();
         SpeechTimer timer=new SpeechTimer(new android.os.Handler(Looper.getMainLooper()),calls::add);
         timer.ready();
         timer.offer("Italy",true);
         assertEquals(1,calls.size());
-        shadowOf(Looper.getMainLooper()).idleFor(13,java.util.concurrent.TimeUnit.SECONDS);
+        shadowOf(Looper.getMainLooper()).idleFor(18,java.util.concurrent.TimeUnit.SECONDS);
         timer.offer("Italy",true);
         shadowOf(Looper.getMainLooper()).idleFor(1999,java.util.concurrent.TimeUnit.MILLISECONDS);
         assertEquals(1,calls.size());
         shadowOf(Looper.getMainLooper()).idleFor(1,java.util.concurrent.TimeUnit.MILLISECONDS);
         assertEquals(java.util.Arrays.asList("Italy","Italy"),calls);
-        shadowOf(Looper.getMainLooper()).idleFor(16,java.util.concurrent.TimeUnit.SECONDS);
+        shadowOf(Looper.getMainLooper()).idleFor(21,java.util.concurrent.TimeUnit.SECONDS);
         timer.offer("Japan",true);
         assertEquals(3,calls.size());
         timer.offer("France",true);
@@ -167,15 +167,15 @@ public class ScreenTest {
         assertEquals(java.util.Arrays.asList("New","Manual"),calls);
     }
 
-    @Test public void strongFilterDefaultsOnAndRemembersOptOut() {
+    @Test public void strictFilterIsOptIn() {
         MainActivity activity=Robolectric.buildActivity(MainActivity.class).setup().get();
         ViewGroup controls=(ViewGroup)first(activity.findViewById(android.R.id.content),Switch.class)
                 .getParent().getParent();
         Switch strong=first(controls.getChildAt(2),Switch.class);
         assertEquals("Strong matches only",strong.getContentDescription().toString());
-        assertTrue(strong.isChecked());
+        assertFalse(strong.isChecked());
         strong.performClick();
-        assertFalse(activity.getSharedPreferences("guide",0).getBoolean("strong",true));
+        assertTrue(activity.getSharedPreferences("guide",0).getBoolean("strict",false));
     }
 
     @Test public void swipeCancelsQueuedSpeech() {
@@ -187,7 +187,7 @@ public class ScreenTest {
         timer.offer("First",true);
         timer.offer("Old scene",true,gate.submitted(10));
         gate.observe(new int[]{0xffffff,0},500);
-        shadowOf(Looper.getMainLooper()).idleFor(16,java.util.concurrent.TimeUnit.SECONDS);
+        shadowOf(Looper.getMainLooper()).idleFor(21,java.util.concurrent.TimeUnit.SECONDS);
         assertEquals(java.util.Collections.singletonList("First"),calls);
     }
 
@@ -212,26 +212,36 @@ public class ScreenTest {
         assertEquals(View.GONE,preview.getVisibility());
     }
 
-    @Test public void strongNewAngleWaitsUntilNextAudioSlotAndWeakViewStaysSilent() {
+    @Test public void reportsLatestCompleteAggregateOnceEvenIfLastFrameIsLate() {
+        GuideService service=Robolectric.buildService(GuideService.class).create().get();
+        java.util.List<Integer> calls=new java.util.ArrayList<>();
+        service.schedule(18000,()->calls.add(1));
+        service.schedule(18000,()->calls.add(2));
+        assertTrue(calls.isEmpty());
+        service.finishWindow(18000);
+        shadowOf(Looper.getMainLooper()).idle();
+        service.schedule(18000,()->calls.add(3));
+        assertEquals(java.util.Collections.singletonList(2),calls);
+        service.schedule(38000,()->calls.add(4));
+        service.finishWindow(38000);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(java.util.Arrays.asList(2,4),calls);
+        service.onDestroy();
+    }
+
+    @Test public void automaticTurnRetainsSpeechButHidingCancelsIt() {
         java.util.List<String> calls=new java.util.ArrayList<>();
         SpeechTimer timer=new SpeechTimer(new android.os.Handler(Looper.getMainLooper()),calls::add);
         SceneGate gate=new SceneGate();
-        timer.ready();
         gate.observe(new int[]{0,0xffffff},0);
-        Estimate first=new Estimate("Italy","Strong country match","Italy",true);
-        timer.offer(first.announcement(true),true,gate.submitted(0));
-        shadowOf(Looper.getMainLooper()).idleFor(5,java.util.concurrent.TimeUnit.SECONDS);
-        gate.observe(new int[]{0xffffff,0},3600);
-        assertTrue(gate.newAngleReady(5000));
-        Estimate second=new Estimate("France","Strong country match","France",true);
-        timer.offer(second.announcement(true),true,gate.submitted(5000));
-        shadowOf(Looper.getMainLooper()).idleFor(9999,java.util.concurrent.TimeUnit.MILLISECONDS);
-        assertEquals(java.util.Collections.singletonList("Italy"),calls);
-        shadowOf(Looper.getMainLooper()).idleFor(1,java.util.concurrent.TimeUnit.MILLISECONDS);
-        assertEquals(java.util.Arrays.asList("Italy","France"),calls);
-        Estimate weak=Estimate.country("Spain",.4f);
-        timer.offer(weak.announcement(true),true,gate.submitted(20000));
-        shadowOf(Looper.getMainLooper()).idleFor(30,java.util.concurrent.TimeUnit.SECONDS);
-        assertEquals(2,calls.size());
+        gate.advance(0);
+        timer.offer("California",true,gate.collected(800));
+        gate.observe(new int[]{0xffffff,0},2400);
+        timer.ready();
+        assertEquals(java.util.Collections.singletonList("California"),calls);
+        timer.offer("Ontario",true,gate.collected(3300));
+        gate.resetView();
+        shadowOf(Looper.getMainLooper()).idleFor(21,java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals(1,calls.size());
     }
 }

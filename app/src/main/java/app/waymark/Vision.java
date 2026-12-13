@@ -23,6 +23,7 @@ final class Vision implements AutoCloseable {
     private final World world;
     private final Regions regions;
     private final Directions directions;
+    private final Areas areas;
 
     Vision(Assets files) throws Exception {
         labels = lines(files,"labels.txt");
@@ -30,6 +31,7 @@ final class Vision implements AutoCloseable {
         cyrillicAlphabet = lines(files,"cyrillic.txt");
         regions = new Regions(files);
         directions = new Directions(files,labels);
+        areas = new Areas(files);
         places = new Gazetteer(files);
         world = new World(files,labels);
         try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
@@ -140,11 +142,17 @@ final class Vision implements AutoCloseable {
         return resolve(round.accept(view,add));
     }
 
-    /** Aggregate only explicitly linked views. No screenshots are retained. */
+    /** Combine one automatic window or an explicit manual series. Only features and signs are retained. */
     static final class Round {
         private final List<View> views=new ArrayList<>();
 
         int size() { return views.size(); }
+
+        Round copy() {
+            Round copy=new Round();
+            copy.views.addAll(views);
+            return copy;
+        }
 
         View accept(View next,boolean add) {
             if (!add || views.size()>=4) views.clear();
@@ -173,26 +181,20 @@ final class Vision implements AutoCloseable {
 
     Estimate resolve(View view) {
         float[] similarities=world.similarity(view.wide,view.center);
-        World.Guess guess=world.combine(view.scores,similarities,view.signs);
+        World.Guess guess=world.combine(view.scores,similarities,view.signs,
+                areas.roadCountry(view,similarities));
         Estimate result=regions.resolve(places,guess,view.signs,view.wide,view.center);
         if (result.title.equals("Waiting for a street view")) return result;
-        // A strong country requires the classifier and the final lookup to agree.
-        // Sign overrides and confidence estimates for region or city do not qualify.
+        if (result.title.equals(guess.country))
+            result=directions.best(result,guess.country,view.wide,view.center);
+        result=areas.refine(result,view);
+        // A state or sign override cannot inherit another country's score.
         int index=labels.indexOf(guess.country);
         boolean strong=index>=0 && view.scores[index]>=.80f && guess.support>=.7f &&
                 (result.title.equals(guess.country) || result.title.endsWith(", "+guess.country));
-        // A direction is a second, independent guess. It must never raise the
-        // country score, change the title, or override a sign or regional match.
-        if (strong) result=directions.scene(result,guess.country,view.wide,view.center);
-        if (result.title.equals("United States") && guess.country.equals(result.title)) {
-            String code=World.corridor(view.signs);
-            if (code!=null) result=Estimate.place(result.title,guess.country,code,"","Interstate route","");
-        }
         String detail=result.detail;
         if (detail.endsWith("No clear city sign")) detail="No clear city sign";
         if (detail.startsWith("Tentative guess  ·  ")) detail=detail.substring("Tentative guess  ·  ".length());
-        if (result.title.equals(guess.country) && guess.support<.25f)
-            return new Estimate(result.title,"Weak match  ·  Try Add view or zoom in on a sign","");
         String prefix=strong?"Strong country match":"Tentative";
         return result.withConfidence(prefix+"  ·  "+detail,strong,guess.country);
     }
@@ -215,7 +217,7 @@ final class Vision implements AutoCloseable {
                 Reading other=decode(run(cyrillic,frame,box,width,48),cyrillicAlphabet);
                 // An exact dictionary hit can disambiguate a convincing Latin lookalike.
                 if (other.confidence>=.65f && other.text.matches("[\u0400-\u04ff]{5,}") &&
-                        regions.sign("Russia",Collections.singletonList(other.text))!=null) {
+                        (areas.recognizesRussian(other.text) || regions.sign("Russia",Collections.singletonList(other.text))!=null)) {
                     signs.add(other.text);
                     continue;
                 }

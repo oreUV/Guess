@@ -1,0 +1,903 @@
+CA.01	Canada	Alberta	W		Rocky Mountain foothills, ranches and open fields
+CA.02	Canada	British Columbia	W	Colombie Britannique	Pacific mountains and tall evergreen forest
+CA.03	Canada	Manitoba	C		open prairie, wheat farms, silos and straight highways
+CA.04	Canada	New Brunswick	E		Atlantic coast, fishing villages and colorful timber homes
+CA.05	Canada	Newfoundland and Labrador	E	Newfoundland	Atlantic coast, fishing villages and colorful timber homes
+CA.07	Canada	Nova Scotia	E		Atlantic coast, fishing villages and colorful timber homes
+CA.08	Canada	Ontario	SE		maple trees, brick suburbs and Great Lakes highways
+CA.09	Canada	Prince Edward Island	E		Atlantic coast, fishing villages and colorful timber homes
+CA.10	Canada	Quebec	E		French signs, snowy villages and church spires
+CA.11	Canada	Saskatchewan	C		open prairie, wheat farms, silos and straight highways
+CA.12	Canada	Yukon	NW		remote mountain valleys and sparse boreal forest
+CA.13	Canada	Northwest Territories	N		arctic tundra, gravel roads and raised buildings
+CA.14	Canada	Nunavut	N		arctic tundra, gravel roads and raised buildings
+IN.01	India	Andaman and Nicobar Islands	SE		tropical island beaches and palm trees
+IN.02	India	Andhra Pradesh	SE		southern temples, flat coastal farms and Tamil or Telugu signs
+IN.03	India	Assam	NE		lush steep green hills, tea gardens and tin roofs
+IN.05	India	Chandigarh	NW		dry plains, irrigated wheat fields and Punjabi or Hindi signs
+IN.07	India	Delhi	N		north Indian plains, dusty brick towns and Hindi signs
+IN.09	India	Gujarat	W		dusty flat scrub, Gujarati signs and dry farms
+IN.10	India	Haryana	N		north Indian plains, dusty brick towns and Hindi signs
+IN.11	India	Himachal Pradesh	N		Himalayan valleys, steep hills and mountain highways
+IN.12	India	Jammu and Kashmir	N		Himalayan valleys, steep hills and mountain highways
+IN.13	India	Kerala	S		coconut palms, dense tropical vegetation and tiled roofs
+IN.14	India	Lakshadweep	S		coconut palms, dense tropical vegetation and tiled roofs
+IN.16	India	Maharashtra	W		western coastal hills, palms, red soil and Marathi signs
+IN.17	India	Manipur	NE		lush steep green hills, tea gardens and tin roofs
+IN.18	India	Meghalaya	NE		lush steep green hills, tea gardens and tin roofs
+IN.19	India	Karnataka	S		rocky Deccan plateau, granite boulders and cities
+IN.20	India	Nagaland	NE		lush steep green hills, tea gardens and tin roofs
+IN.21	India	Odisha	E	Orissa	humid rice fields and dense eastern Indian towns
+IN.22	India	Puducherry	SE	Pondicherry	southern temples, flat coastal farms and Tamil or Telugu signs
+IN.23	India	Punjab	NW		dry plains, irrigated wheat fields and Punjabi or Hindi signs
+IN.24	India	Rajasthan	NW		dry plains, irrigated wheat fields and Punjabi or Hindi signs
+IN.25	India	Tamil Nadu	SE		southern temples, flat coastal farms and Tamil or Telugu signs
+IN.26	India	Tripura	NE		lush steep green hills, tea gardens and tin roofs
+IN.28	India	West Bengal	E		humid rice fields and dense eastern Indian towns
+IN.29	India	Sikkim	NE		lush steep green hills, tea gardens and tin roofs
+IN.30	India	Arunachal Pradesh	NE		lush steep green hills, tea gardens and tin roofs
+IN.31	India	Mizoram	NE		lush steep green hills, tea gardens and tin roofs
+IN.33	India	Goa	W		western coastal hills, palms, red soil and Marathi signs
+IN.34	India	Bihar	E		humid rice fields and dense eastern Indian towns
+IN.35	India	Madhya Pradesh	C		central dry deciduous forest and red earth
+IN.36	India	Uttar Pradesh	N		north Indian plains, dusty brick towns and Hindi signs
+IN.37	India	Chhattisgarh	C		central dry deciduous forest and red earth
+IN.38	India	Jharkhand	E		humid rice fields and dense eastern Indian towns
+IN.39	India	Uttarakhand	N		Himalayan valleys, steep hills and mountain highways
+IN.40	India	Telangana	S		rocky Deccan plateau, granite boulders and cities
+IN.41	India	Ladakh	N		Himalayan valleys, steep hills and mountain highways
+IN.52	India	Dadra and Nagar Haveli and Daman and Diu	W		western coastal hills, palms, red soil and Marathi signs
+RU.01	Russia	Adygeya Republic	SW		Caucasus mountains, warm coastal hills and southern steppe
+RU.03	Russia	Altai	S		Altai foothills, grassy steppe and snowy ridges
+RU.04	Russia	Altai Krai	S		Altai foothills, grassy steppe and snowy ridges
+RU.05	Russia	Amur Oblast	E		Pacific hills, green mountains and imported Japanese cars
+RU.06	Russia	Arkhangelsk Oblast	NW		granite, northern pine forests, lakes and timber houses
+RU.07	Russia	Astrakhan Oblast	SW		Caucasus mountains, warm coastal hills and southern steppe
+RU.08	Russia	Bashkortostan Republic	W		Volga river plains, mosques and broad roads
+RU.09	Russia	Belgorod Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.10	Russia	Bryansk Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.11	Russia	Buryatia	SE	Бурятия	dry hills, larch forest, Baikal and Buddhist temples
+RU.12	Russia	Chechnya	SW		Caucasus mountains, warm coastal hills and southern steppe
+RU.13	Russia	Chelyabinsk	W		industrial foothills, pine forest and wide highways
+RU.15	Russia	Chukotka	NE		permafrost, elevated pipes and sparse northern settlements
+RU.16	Russia	Chuvash Republic	W		Volga river plains, mosques and broad roads
+RU.17	Russia	Dagestan	SW		Caucasus mountains, warm coastal hills and southern steppe
+RU.19	Russia	Ingushetiya Republic	SW		Caucasus mountains, warm coastal hills and southern steppe
+RU.20	Russia	Irkutsk Oblast	SE	Иркутская область	dry hills, larch forest, Baikal and Buddhist temples
+RU.21	Russia	Ivanovo Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.22	Russia	Kabardino-Balkariya Republic	SW		Caucasus mountains, warm coastal hills and southern steppe
+RU.23	Russia	Kaliningrad Oblast	W		Baltic coast and brick buildings
+RU.24	Russia	Kalmykiya Republic	SW		Caucasus mountains, warm coastal hills and southern steppe
+RU.25	Russia	Kaluga Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.27	Russia	Karachayevo-Cherkesiya Republic	SW		Caucasus mountains, warm coastal hills and southern steppe
+RU.28	Russia	Karelia	NW	Карелия	granite, northern pine forests, lakes and timber houses
+RU.29	Russia	Kuzbass	C		west Siberian flat marshes, birches and wooden villages
+RU.30	Russia	Khabarovsk Krai	E		Pacific hills, green mountains and imported Japanese cars
+RU.31	Russia	Khakasiya Republic	S		Altai foothills, grassy steppe and snowy ridges
+RU.32	Russia	Khanty-Mansia	C		west Siberian flat marshes, birches and wooden villages
+RU.33	Russia	Kirov Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.34	Russia	Komi	N		northern tundra, spruce and exposed utility pipes
+RU.37	Russia	Kostroma Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.38	Russia	Krasnodar Krai	SW	Краснодарский край	Caucasus mountains, warm coastal hills and southern steppe
+RU.40	Russia	Kurgan Oblast	W		industrial foothills, pine forest and wide highways
+RU.41	Russia	Kursk Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.42	Russia	Leningrad Oblast	NW		granite, northern pine forests, lakes and timber houses
+RU.43	Russia	Lipetsk Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.44	Russia	Magadan Oblast	NE		permafrost, elevated pipes and sparse northern settlements
+RU.45	Russia	Mariy-El Republic	W		birch woods, fields, Orthodox churches and brick towns
+RU.46	Russia	Mordoviya Republic	W		birch woods, fields, Orthodox churches and brick towns
+RU.47	Russia	Moscow Oblast	W	Московская область	birch woods, fields, Orthodox churches and brick towns
+RU.48	Russia	Moscow	W	Москва	birch woods, fields, Orthodox churches and brick towns
+RU.49	Russia	Murmansk	NW		granite, northern pine forests, lakes and timber houses
+RU.50	Russia	Nenets	N		northern tundra, spruce and exposed utility pipes
+RU.51	Russia	Nizhny Novgorod Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.52	Russia	Novgorod Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.53	Russia	Novosibirsk Oblast	C	Новосибирская область	west Siberian flat marshes, birches and wooden villages
+RU.54	Russia	Omsk Oblast	C		west Siberian flat marshes, birches and wooden villages
+RU.55	Russia	Orenburg Oblast	W		industrial foothills, pine forest and wide highways
+RU.56	Russia	Oryol oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.57	Russia	Penza Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.59	Russia	Primorsky Krai	E	Приморский край	Pacific hills, green mountains and imported Japanese cars
+RU.60	Russia	Pskov Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.61	Russia	Rostov Oblast	SW		Caucasus mountains, warm coastal hills and southern steppe
+RU.62	Russia	Ryazan Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.63	Russia	Sakha Republic	NE	Якутия	permafrost, elevated pipes and sparse northern settlements
+RU.64	Russia	Sakhalin Oblast	E		Pacific hills, green mountains and imported Japanese cars
+RU.65	Russia	Samara Oblast	W		Volga river plains, mosques and broad roads
+RU.66	Russia	Saint Petersburg	NW	Санкт-Петербург	granite, northern pine forests, lakes and timber houses
+RU.67	Russia	Saratov Oblast	W		industrial foothills, pine forest and wide highways
+RU.68	Russia	North Ossetia-Alania	SW		Caucasus mountains, warm coastal hills and southern steppe
+RU.69	Russia	Smolensk Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.70	Russia	Stavropol Krai	SW		Caucasus mountains, warm coastal hills and southern steppe
+RU.71	Russia	Sverdlovsk Oblast	W	Свердловская область	industrial foothills, pine forest and wide highways
+RU.72	Russia	Tambov Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.73	Russia	Tatarstan	W	Татарстан	Volga river plains, mosques and broad roads
+RU.75	Russia	Tomsk Oblast	C		west Siberian flat marshes, birches and wooden villages
+RU.76	Russia	Tula Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.77	Russia	Tver Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.78	Russia	Tyumen Oblast	C		west Siberian flat marshes, birches and wooden villages
+RU.79	Russia	Republic of Tyva	S		Altai foothills, grassy steppe and snowy ridges
+RU.80	Russia	Udmurtiya Republic	W		industrial foothills, pine forest and wide highways
+RU.81	Russia	Ulyanovsk	W		Volga river plains, mosques and broad roads
+RU.83	Russia	Vladimir Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.84	Russia	Volgograd Oblast	SW		Caucasus mountains, warm coastal hills and southern steppe
+RU.85	Russia	Vologda Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.86	Russia	Voronezh Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.87	Russia	Yamalo-Nenets	N		northern tundra, spruce and exposed utility pipes
+RU.88	Russia	Yaroslavl Oblast	W		birch woods, fields, Orthodox churches and brick towns
+RU.89	Russia	Jewish Autonomous Oblast	E		Pacific hills, green mountains and imported Japanese cars
+RU.90	Russia	Perm Krai	W		industrial foothills, pine forest and wide highways
+RU.91	Russia	Krasnoyarsk Krai	C		central Siberian taiga and broad rivers
+RU.92	Russia	Kamchatka Krai	E		Pacific hills, green mountains and imported Japanese cars
+RU.93	Russia	Zabaykalsky Krai	SE		dry hills, larch forest, Baikal and Buddhist temples
+US.AK	United States	Alaska	NW		snowy peaks, spruce, tundra and wide gravel shoulders
+US.AL	United States	Alabama	S		humid lowlands, swamps, pines and wooden houses
+US.AR	United States	Arkansas	S		humid lowlands, swamps, pines and wooden houses
+US.AZ	United States	Arizona	SW		red desert, cacti, dry mesas and adobe buildings
+US.CA	United States	California	W		dry rolling hills, palms, stucco suburbs and broad highways
+US.CO	United States	Colorado	W		pine covered Rocky Mountains and open ranch land
+US.CT	United States	Connecticut	NE		New England coastal towns, old brick and white clapboard
+US.DC	United States	District of Columbia	E	Washington DC	mid Atlantic brick rowhouses and leafy streets
+US.DE	United States	Delaware	E		mid Atlantic brick rowhouses and leafy streets
+US.FL	United States	Florida	SE		flat tropical coastal streets with palms and canals
+US.GA	United States	Georgia	SE		humid pine forests, red clay and southern brick houses
+US.HI	United States	Hawaii	SW		lush volcanic islands, palms and coastal cliffs
+US.IA	United States	Iowa	C		flat corn fields and grain elevators
+US.ID	United States	Idaho	W		pine covered Rocky Mountains and open ranch land
+US.IL	United States	Illinois	C		flat farmland, red barns and midwestern suburbs
+US.IN	United States	Indiana	C		flat farmland, red barns and midwestern suburbs
+US.KS	United States	Kansas	C		flat corn fields and grain elevators
+US.KY	United States	Kentucky	SE		green rolling hills, pastures and wooden fences
+US.LA	United States	Louisiana	S		humid lowlands, swamps, pines and wooden houses
+US.MA	United States	Massachusetts	NE		New England coastal towns, old brick and white clapboard
+US.MD	United States	Maryland	E		mid Atlantic brick rowhouses and leafy streets
+US.ME	United States	Maine	NE		forested New England hills, white churches and farms
+US.MI	United States	Michigan	N		pine and deciduous woodland beside lakes
+US.MN	United States	Minnesota	N		northern prairie fields and lakes
+US.MO	United States	Missouri	C		flat corn fields and grain elevators
+US.MS	United States	Mississippi	S		humid lowlands, swamps, pines and wooden houses
+US.MT	United States	Montana	W		pine covered Rocky Mountains and open ranch land
+US.NC	United States	North Carolina	SE		humid pine forests, red clay and southern brick houses
+US.ND	United States	North Dakota	N		northern prairie fields and lakes
+US.NE	United States	Nebraska	C		flat corn fields and grain elevators
+US.NH	United States	New Hampshire	NE		forested New England hills, white churches and farms
+US.NJ	United States	New Jersey	NE		northeastern brick towns, broad rivers and leafy hills
+US.NM	United States	New Mexico	SW		red desert, cacti, dry mesas and adobe buildings
+US.NV	United States	Nevada	W		bare rock desert, sagebrush and steep mountain basins
+US.NY	United States	New York	NE		northeastern brick towns, broad rivers and leafy hills
+US.OH	United States	Ohio	C		flat farmland, red barns and midwestern suburbs
+US.OK	United States	Oklahoma	S		dry ranches, wide concrete highways and pickup trucks
+US.OR	United States	Oregon	NW		misty Pacific conifer forest, mountain roads and timber houses
+US.PA	United States	Pennsylvania	NE		northeastern brick towns, broad rivers and leafy hills
+US.RI	United States	Rhode Island	NE		New England coastal towns, old brick and white clapboard
+US.SC	United States	South Carolina	SE		humid pine forests, red clay and southern brick houses
+US.SD	United States	South Dakota	N		northern prairie fields and lakes
+US.TN	United States	Tennessee	SE		green rolling hills, pastures and wooden fences
+US.TX	United States	Texas	S		dry ranches, wide concrete highways and pickup trucks
+US.UT	United States	Utah	W		bare rock desert, sagebrush and steep mountain basins
+US.VA	United States	Virginia	E		wooded Appalachian hills and winding roads
+US.VT	United States	Vermont	NE		forested New England hills, white churches and farms
+US.WA	United States	Washington	NW		misty Pacific conifer forest, mountain roads and timber houses
+US.WI	United States	Wisconsin	N		pine and deciduous woodland beside lakes
+US.WV	United States	West Virginia	E		wooded Appalachian hills and winding roads
+US.WY	United States	Wyoming	W		pine covered Rocky Mountains and open ranch land
+AD	Andorra		N		northern
+AD	Andorra		S		southern
+AD	Andorra		E		eastern
+AD	Andorra		W		western
+AE	United Arab Emirates		N		near Sharjah and Ajman
+AE	United Arab Emirates		S		near Al Ain City and Mohammed Bin Zayed City
+AE	United Arab Emirates		E		near Dubai and Sharjah
+AE	United Arab Emirates		W		near Ar Ruways
+AF	Afghanistan		N		near Mazar-e Sharif and Kunduz
+AF	Afghanistan		S		near Kandahar and Zaranj
+AF	Afghanistan		E		near Kabul and Jalalabad
+AF	Afghanistan		W		near Herat and Zaranj
+AG	Antigua and Barbuda		N		northern
+AG	Antigua and Barbuda		S		southern
+AG	Antigua and Barbuda		E		eastern
+AG	Antigua and Barbuda		W		western
+AI	Anguilla		N		northern
+AI	Anguilla		S		southern
+AI	Anguilla		E		eastern
+AI	Anguilla		W		western
+AL	Albania		N		near Shkoder and Kruje
+AL	Albania		S		near Gjirokaster and Sarande
+AL	Albania		E		near Korce and Pogradec
+AL	Albania		W		near Tirana and Durres
+AM	Armenia		N		near Gyumri and Vanadzor
+AM	Armenia		S		near Kapan and Goris
+AM	Armenia		E		near Kapan and Goris
+AM	Armenia		W		near Yerevan and Gyumri
+AO	Angola		N		near Cabinda and Uige
+AO	Angola		S		near Lubango and Mossamedes
+AO	Angola		E		near Saurimo and Luena
+AO	Angola		W		near Luanda and Mulenvos
+AS	American Samoa		N		northern
+AS	American Samoa		S		southern
+AS	American Samoa		E		eastern
+AS	American Samoa		W		western
+AW	Aruba		N		northern
+AW	Aruba		S		southern
+AW	Aruba		E		eastern
+AW	Aruba		W		western
+AX	Aland Islands		N		northern
+AX	Aland Islands		S		southern
+AX	Aland Islands		E		eastern
+AX	Aland Islands		W		western
+AZ	Azerbaijan		N		near Ganja and Yevlakh
+AZ	Azerbaijan		S		near Lankaran and Lerik
+AZ	Azerbaijan		E		near Baku and Sumgayit
+AZ	Azerbaijan		W		near Ganja and Naxcivan
+BA	Bosnia and Herzegovina		N		near Banja Luka and Tuzla
+BA	Bosnia and Herzegovina		S		near Mostar and Trebinje
+BA	Bosnia and Herzegovina		E		near Sarajevo and Tuzla
+BA	Bosnia and Herzegovina		W		near Bihac and Cazin
+BB	Barbados		N		northern
+BB	Barbados		S		southern
+BB	Barbados		E		eastern
+BB	Barbados		W		western
+BF	Burkina Faso		N		near Ouahigouya and Kaya
+BF	Burkina Faso		S		near Banfora and Gaoua
+BF	Burkina Faso		E		near Fada N'gourma and Tenkodogo
+BF	Burkina Faso		W		near Bobo-Dioulasso and Banfora
+BH	Bahrain		N		northern
+BH	Bahrain		S		southern
+BH	Bahrain		E		eastern
+BH	Bahrain		W		western
+BI	Burundi		N		near Ngozi and Kayanza
+BI	Burundi		S		near Rumonge and Vyanda
+BI	Burundi		E		near Cendajuru and Zanandore
+BI	Burundi		W		near Bujumbura and Mpanda
+BJ	Benin		N		near Malanville and Kandi
+BJ	Benin		S		near Cotonou and Abomey-Calavi
+BJ	Benin		E		near Nikki and Malanville
+BJ	Benin		W		near Djougou and Natitingou
+BL	Saint Barthelemy		N		northern
+BL	Saint Barthelemy		S		southern
+BL	Saint Barthelemy		E		eastern
+BL	Saint Barthelemy		W		western
+BM	Bermuda		N		northern
+BM	Bermuda		S		southern
+BM	Bermuda		E		eastern
+BM	Bermuda		W		western
+BN	Brunei		N		northern
+BN	Brunei		S		southern
+BN	Brunei		E		eastern
+BN	Brunei		W		western
+BQ	Bonaire, Saint Eustatius and Saba 		N		northern
+BQ	Bonaire, Saint Eustatius and Saba 		S		southern
+BQ	Bonaire, Saint Eustatius and Saba 		E		eastern
+BQ	Bonaire, Saint Eustatius and Saba 		W		western
+BS	Bahamas		N		northern
+BS	Bahamas		S		southern
+BS	Bahamas		E		eastern
+BS	Bahamas		W		western
+BT	Bhutan		N		northern
+BT	Bhutan		S		southern
+BT	Bhutan		E		eastern
+BT	Bhutan		W		western
+BY	Belarus		N		near Viciebsk and Novopolotsk
+BY	Belarus		S		near Homyel' and Brest
+BY	Belarus		E		near Homyel' and Viciebsk
+BY	Belarus		W		near Hrodna and Brest
+BZ	Belize		N		northern
+BZ	Belize		S		southern
+BZ	Belize		E		eastern
+BZ	Belize		W		western
+CD	Democratic Republic of the Congo		N		near Kisangani and Mbandaka
+CD	Democratic Republic of the Congo		S		near Lubumbashi and Kolwezi
+CD	Democratic Republic of the Congo		E		near Lubumbashi and Kisangani
+CD	Democratic Republic of the Congo		W		near Kinshasa and Masina
+CF	Central African Republic		N		near Kaga-Bandoro and Paoua
+CF	Central African Republic		S		near Bangui and Bimbo
+CF	Central African Republic		E		near Bangassou and Bria
+CF	Central African Republic		W		near Carnot and Berberati
+CG	Republic of the Congo		N		near Impfondo and Ouesso
+CG	Republic of the Congo		S		near Brazzaville and Pointe-Noire
+CG	Republic of the Congo		E		near Impfondo and Mossaka
+CG	Republic of the Congo		W		near Pointe-Noire and Dolisie
+CI	Ivory Coast		N		near Korhogo and Ferkessedougou
+CI	Ivory Coast		S		near Abidjan and Abobo
+CI	Ivory Coast		E		near Abidjan and Abobo
+CI	Ivory Coast		W		near Daloa and Soubre
+CK	Cook Islands		N		northern
+CK	Cook Islands		S		southern
+CK	Cook Islands		E		eastern
+CK	Cook Islands		W		western
+CM	Cameroon		N		near Maroua and Kousseri
+CM	Cameroon		S		near Douala and Yaounde
+CM	Cameroon		E		near Maroua and Ngaoundere
+CM	Cameroon		W		near Douala and Bamenda
+CN	China		N		near Harbin and Changchun
+CN	China		S		near Chongqing and Guangzhou
+CN	China		E		near Shanghai and Beijing
+CN	China		W		near UEruemqi and Lhasa
+CR	Costa Rica		N		northern
+CR	Costa Rica		S		near Paraiso and San Isidro
+CR	Costa Rica		E		near Limon and Turrialba
+CR	Costa Rica		W		near Liberia and Puntarenas
+CU	Cuba		N		near Havana and Santa Clara
+CU	Cuba		S		near Santiago de Cuba and Holguin
+CU	Cuba		E		near Santiago de Cuba and Holguin
+CU	Cuba		W		near Havana and Arroyo Naranjo
+CV	Cabo Verde		N		northern
+CV	Cabo Verde		S		southern
+CV	Cabo Verde		E		eastern
+CV	Cabo Verde		W		western
+CW	Curacao		N		northern
+CW	Curacao		S		southern
+CW	Curacao		E		eastern
+CW	Curacao		W		western
+CY	Cyprus		N		near Nicosia and Strovolos
+CY	Cyprus		S		near Limassol and Paphos
+CY	Cyprus		E		near Larnaca and Famagusta
+CY	Cyprus		W		near Paphos
+DJ	Djibouti		N		northern
+DJ	Djibouti		S		southern
+DJ	Djibouti		E		eastern
+DJ	Djibouti		W		western
+DM	Dominica		N		northern
+DM	Dominica		S		southern
+DM	Dominica		E		eastern
+DM	Dominica		W		western
+DO	Dominican Republic		N		near Santiago de los Caballeros and Puerto Plata
+DO	Dominican Republic		S		near Santo Domingo and Santo Domingo Oeste
+DO	Dominican Republic		E		near San Pedro de Macoris and La Romana
+DO	Dominican Republic		W		near Santiago de los Caballeros and San Juan de la Maguana
+DZ	Algeria		N		near Algiers and Oran
+DZ	Algeria		S		near Tamanghasset and Reggane
+DZ	Algeria		E		near Constantine and Annaba
+DZ	Algeria		W		near Tindouf
+EC	Ecuador		N		near Quito and Santo Domingo de los Colorados
+EC	Ecuador		S		near Cuenca and Machala
+EC	Ecuador		E		near Tulcan and Puerto Francisco de Orellana
+EC	Ecuador		W		near Guayaquil and Portoviejo
+EE	Estonia		N		northern
+EE	Estonia		S		southern
+EE	Estonia		E		eastern
+EE	Estonia		W		western
+EG	Egypt		N		near Cairo and Alexandria
+EG	Egypt		S		near Esna and Kom Ombo
+EG	Egypt		E		near Kom Ombo and Hurghada
+EG	Egypt		W		near Marsa Matruh and Sidi Barani
+EH	Western Sahara		N		northern
+EH	Western Sahara		S		southern
+EH	Western Sahara		E		eastern
+EH	Western Sahara		W		western
+ER	Eritrea		N		northern
+ER	Eritrea		S		southern
+ER	Eritrea		E		eastern
+ER	Eritrea		W		western
+ET	Ethiopia		N		near Gonder and Mek'ele
+ET	Ethiopia		S		near Warder and Awasa
+ET	Ethiopia		E		near Jijiga and Warder
+ET	Ethiopia		W		near Gonder and Bahir Dar
+FJ	Fiji		N		northern
+FJ	Fiji		S		southern
+FJ	Fiji		E		eastern
+FJ	Fiji		W		western
+FK	Falkland Islands		N		northern
+FK	Falkland Islands		S		southern
+FK	Falkland Islands		E		eastern
+FK	Falkland Islands		W		western
+FM	Micronesia		N		northern
+FM	Micronesia		S		southern
+FM	Micronesia		E		eastern
+FM	Micronesia		W		western
+FO	Faroe Islands		N		northern
+FO	Faroe Islands		S		southern
+FO	Faroe Islands		E		eastern
+FO	Faroe Islands		W		western
+GA	Gabon		N		near Oyem and Bitam
+GA	Gabon		S		near Mouila and Tchibanga
+GA	Gabon		E		near Franceville and Moanda
+GA	Gabon		W		near Libreville and Port-Gentil
+GD	Grenada		N		northern
+GD	Grenada		S		southern
+GD	Grenada		E		eastern
+GD	Grenada		W		western
+GE	Georgia		N		near Sokhumi and Stantsiya Novyy Afon
+GE	Georgia		S		near Tbilisi and Batumi
+GE	Georgia		E		near Tbilisi and Rustavi
+GE	Georgia		W		near Batumi and Sokhumi
+GF	French Guiana		N		northern
+GF	French Guiana		S		southern
+GF	French Guiana		E		eastern
+GF	French Guiana		W		western
+GG	Guernsey		N		northern
+GG	Guernsey		S		southern
+GG	Guernsey		E		eastern
+GG	Guernsey		W		western
+GI	Gibraltar		N		northern
+GI	Gibraltar		S		southern
+GI	Gibraltar		E		eastern
+GI	Gibraltar		W		western
+GL	Greenland		N		northern
+GL	Greenland		S		southern
+GL	Greenland		E		eastern
+GL	Greenland		W		western
+GM	Gambia		N		near Farafenni
+GM	Gambia		S		near Brikama and Nema Kunku
+GM	Gambia		E		near Farato
+GM	Gambia		W		near Serekunda and Brikama
+GN	Guinea		N		near Siguiri and Labe
+GN	Guinea		S		near Nzerekore and Kissidougou
+GN	Guinea		E		near Nzerekore and Kankan
+GN	Guinea		W		near Conakry and Camayenne
+GP	Guadeloupe		N		near Les Abymes and Baie-Mahault
+GP	Guadeloupe		S		near Capesterre-Belle-Eau and Basse-Terre
+GP	Guadeloupe		E		near Sainte-Anne and Le Moule
+GP	Guadeloupe		W		near Sainte-Rose and Basse-Terre
+GQ	Equatorial Guinea		N		northern
+GQ	Equatorial Guinea		S		southern
+GQ	Equatorial Guinea		E		eastern
+GQ	Equatorial Guinea		W		western
+GT	Guatemala		N		near San Benito and Flores
+GT	Guatemala		S		near Guatemala City and Villa Nueva
+GT	Guatemala		E		near Chiquimula and Puerto Barrios
+GT	Guatemala		W		near Quetzaltenango and Chichicastenango
+GU	Guam		N		northern
+GU	Guam		S		southern
+GU	Guam		E		eastern
+GU	Guam		W		western
+GW	Guinea-Bissau		N		northern
+GW	Guinea-Bissau		S		southern
+GW	Guinea-Bissau		E		eastern
+GW	Guinea-Bissau		W		western
+GY	Guyana		N		northern
+GY	Guyana		S		southern
+GY	Guyana		E		eastern
+GY	Guyana		W		western
+HK	Hong Kong		N		near Tin Shui Wai and Tai Po
+HK	Hong Kong		S		near Hong Kong and Victoria
+HK	Hong Kong		E		near Hong Kong and Sha Tin
+HK	Hong Kong		W		near Tuen Mun and Tin Shui Wai
+HN	Honduras		N		near San Pedro Sula and La Ceiba
+HN	Honduras		S		near Tegucigalpa and Danli
+HN	Honduras		E		near Catacamas and Tocoa
+HN	Honduras		W		near San Pedro Sula and Choloma
+HT	Haiti		N		near Port-de-Paix and Cap-Haitien
+HT	Haiti		S		near Port-au-Prince and Carrefour
+HT	Haiti		E		near Port-au-Prince and Carrefour
+HT	Haiti		W		near Les Cayes and Jeremie
+IM	Isle of Man		N		northern
+IM	Isle of Man		S		southern
+IM	Isle of Man		E		eastern
+IM	Isle of Man		W		western
+IQ	Iraq		N		near Mosul and Erbil
+IQ	Iraq		S		near Basrah and Nasiriyah
+IQ	Iraq		E		near Basrah and Nasiriyah
+IQ	Iraq		W		near Al Qa'im and Sinjar
+IR	Iran		N		near Tehran and Mashhad
+IR	Iran		S		near Shiraz and Bandar Abbas
+IR	Iran		E		near Mashhad and Kerman
+IR	Iran		W		near Tabriz and Ahvaz
+IS	Iceland		N		northern
+IS	Iceland		S		southern
+IS	Iceland		E		eastern
+IS	Iceland		W		western
+JE	Jersey		N		northern
+JE	Jersey		S		southern
+JE	Jersey		E		eastern
+JE	Jersey		W		western
+JM	Jamaica		N		near Montego Bay and Ocho Rios
+JM	Jamaica		S		near Kingston and Spanish Town
+JM	Jamaica		E		near Kingston and Spanish Town
+JM	Jamaica		W		near Montego Bay and Savanna-la-Mar
+JO	Jordan		N		near Zarqa and Irbid
+JO	Jordan		S		near Aqaba and Ma'an
+JO	Jordan		E		near Rukban
+JO	Jordan		W		near Amman and Zarqa
+KG	Kyrgyzstan		N		near Bishkek and Karakol
+KG	Kyrgyzstan		S		near Uzgen and Razzakov
+KG	Kyrgyzstan		E		near Karakol and Balykchy
+KG	Kyrgyzstan		W		near Razzakov and Batken
+KI	Kiribati		N		northern
+KI	Kiribati		S		southern
+KI	Kiribati		E		eastern
+KI	Kiribati		W		western
+KM	Comoros		N		northern
+KM	Comoros		S		southern
+KM	Comoros		E		eastern
+KM	Comoros		W		western
+KN	Saint Kitts and Nevis		N		northern
+KN	Saint Kitts and Nevis		S		southern
+KN	Saint Kitts and Nevis		E		eastern
+KN	Saint Kitts and Nevis		W		western
+KP	North Korea		N		near Chongjin and Hyesan
+KP	North Korea		S		near Pyongyang and Namp'o
+KP	North Korea		E		near Chongjin and Changam-ch'on
+KP	North Korea		W		near Pyongyang and Namp'o
+KW	Kuwait		N		near Hawalli and Al Farwaniyah
+KW	Kuwait		S		near Al Ahmadi and Al Fahahil
+KW	Kuwait		E		near Al Ahmadi and Hawalli
+KW	Kuwait		W		near Al Jahra'
+KY	Cayman Islands		N		northern
+KY	Cayman Islands		S		southern
+KY	Cayman Islands		E		eastern
+KY	Cayman Islands		W		western
+KZ	Kazakhstan		N		near Astana and Aktobe
+KZ	Kazakhstan		S		near Almaty and Shymkent
+KZ	Kazakhstan		E		near Almaty and Karagandy
+KZ	Kazakhstan		W		near Aktobe and Oral
+LA	Laos		N		near Ban Khoan and Xam Nua
+LA	Laos		S		near Savannakhet and Pakse
+LA	Laos		E		near Savannakhet and Thakhek
+LA	Laos		W		near Ban Khoan and Luang Prabang
+LB	Lebanon		N		near Tripoli and El Hermel
+LB	Lebanon		S		near Tyre and Nabatiye et Tahta
+LB	Lebanon		E		near Aarsal and Baalbek
+LB	Lebanon		W		near Beirut and Sidon
+LC	Saint Lucia		N		northern
+LC	Saint Lucia		S		southern
+LC	Saint Lucia		E		eastern
+LC	Saint Lucia		W		western
+LI	Liechtenstein		N		northern
+LI	Liechtenstein		S		southern
+LI	Liechtenstein		E		eastern
+LI	Liechtenstein		W		western
+LK	Sri Lanka		N		near Jaffna and Trincomalee
+LK	Sri Lanka		S		near Galle and Ambalantota
+LK	Sri Lanka		E		near Trincomalee and Kalmunai
+LK	Sri Lanka		W		near Colombo and Dehiwala-Mount Lavinia
+LR	Liberia		N		near Ganta and Foya Kamara
+LR	Liberia		S		near Harper and Pleebo City
+LR	Liberia		E		near Zwedru and Harper
+LR	Liberia		W		near Monrovia and Buchanan
+LS	Lesotho		N		near Maputsoe and Hlotse
+LS	Lesotho		S		near Mohale's Hoek and Quthing
+LS	Lesotho		E		near Qacha's Nek and Thaba-Tseka
+LS	Lesotho		W		near Maseru and Mohale's Hoek
+LU	Luxembourg		N		northern
+LU	Luxembourg		S		southern
+LU	Luxembourg		E		eastern
+LU	Luxembourg		W		western
+LY	Libya		N		near Tripoli and Benghazi
+LY	Libya		S		near Sabha and Al Jadid
+LY	Libya		E		near Tobruk and Ajdabiya
+LY	Libya		W		near Tripoli and Az Zawiyah
+MA	Morocco		N		near Casablanca and Rabat
+MA	Morocco		S		near Guelmim and Tan-Tan
+MA	Morocco		E		near Oujda and Al Hoceima
+MA	Morocco		W		near Agadir and Safi
+MC	Monaco		N		northern
+MC	Monaco		S		southern
+MC	Monaco		E		eastern
+MC	Monaco		W		western
+MD	Moldova		N		near Balti and Ribnita
+MD	Moldova		S		near Cahul and Comrat
+MD	Moldova		E		near Tiraspol and Bender
+MD	Moldova		W		near Balti and Ungheni
+ME	Montenegro		N		northern
+ME	Montenegro		S		southern
+ME	Montenegro		E		eastern
+ME	Montenegro		W		western
+MF	Saint Martin		N		northern
+MF	Saint Martin		S		southern
+MF	Saint Martin		E		eastern
+MF	Saint Martin		W		western
+MG	Madagascar		N		near Mahajanga and Antsiranana
+MG	Madagascar		S		near Fianarantsoa and Toliara
+MG	Madagascar		E		near Toamasina and Antsiranana
+MG	Madagascar		W		near Toliara and Antsalova
+MH	Marshall Islands		N		northern
+MH	Marshall Islands		S		southern
+MH	Marshall Islands		E		eastern
+MH	Marshall Islands		W		western
+MK	North Macedonia		N		near Skopje and Kumanovo
+MK	North Macedonia		S		near Prilep and Bitola
+MK	North Macedonia		E		near Shtip and Kochani
+MK	North Macedonia		W		near Tetovo and Gostivar
+ML	Mali		N		near Timbuktu and Bourem
+ML	Mali		S		near Bamako and Sikasso
+ML	Mali		E		near Bourem and Kidal
+ML	Mali		W		near Bamako and Kayes
+MM	Myanmar		N		near Mandalay and Kalemyo
+MM	Myanmar		S		near Myeik and Dawei
+MM	Myanmar		E		near Myeik and Keng Tung
+MM	Myanmar		W		near Kalemyo and Pathein
+MN	Mongolia		N		near Erdenet and Darhan
+MN	Mongolia		S		near Bogd and Dalandzadgad
+MN	Mongolia		E		near Ulan Bator and Choibalsan
+MN	Mongolia		W		near Ulaangom and Khovd
+MO	Macao		N		northern
+MO	Macao		S		southern
+MO	Macao		E		eastern
+MO	Macao		W		western
+MP	Northern Mariana Islands		N		northern
+MP	Northern Mariana Islands		S		southern
+MP	Northern Mariana Islands		E		eastern
+MP	Northern Mariana Islands		W		western
+MQ	Martinique		N		northern
+MQ	Martinique		S		southern
+MQ	Martinique		E		eastern
+MQ	Martinique		W		western
+MR	Mauritania		N		near Zouerat and Atar
+MR	Mauritania		S		near Kiffa and Nema
+MR	Mauritania		E		near Nema and Mbera
+MR	Mauritania		W		near Nouakchott and Nouadhibou
+MS	Montserrat		N		northern
+MS	Montserrat		S		southern
+MS	Montserrat		E		eastern
+MS	Montserrat		W		western
+MT	Malta		N		northern
+MT	Malta		S		southern
+MT	Malta		E		eastern
+MT	Malta		W		western
+MU	Mauritius		N		near Triolet and Goodlands
+MU	Mauritius		S		near Vacoas and Curepipe
+MU	Mauritius		E		near Bel Air Riviere Seche and Centre de Flacq
+MU	Mauritius		W		near Port Louis and Vacoas
+MV	Maldives		N		northern
+MV	Maldives		S		southern
+MV	Maldives		E		eastern
+MV	Maldives		W		western
+MW	Malawi		N		near Mzuzu and Karonga
+MW	Malawi		S		near Blantyre and Zomba
+MW	Malawi		E		near Blantyre and Zomba
+MW	Malawi		W		near Kasungu and Mchinji
+MZ	Mozambique		N		near Nampula and Lichinga
+MZ	Mozambique		S		near Maputo and Matola
+MZ	Mozambique		E		near Nampula and Nacala
+MZ	Mozambique		W		near Maputo and Matola
+NA	Namibia		N		near Rundu and Oshakati
+NA	Namibia		S		near Keetmanshoop and Luderitz
+NA	Namibia		E		near Katima Mulilo
+NA	Namibia		W		near Windhoek and Walvis Bay
+NC	New Caledonia		N		northern
+NC	New Caledonia		S		southern
+NC	New Caledonia		E		eastern
+NC	New Caledonia		W		western
+NE	Niger		N		near Agadez and Arlit
+NE	Niger		S		near Niamey and Maradi
+NE	Niger		E		near Diffa and Mirriah
+NE	Niger		W		near Niamey and Dosso
+NI	Nicaragua		N		near Ocotal and Puerto Cabezas
+NI	Nicaragua		S		near Managua and Masaya
+NI	Nicaragua		E		near Bluefields and Puerto Cabezas
+NI	Nicaragua		W		near Managua and Leon
+NP	Nepal		N		near Dipayal and Dailekh
+NP	Nepal		S		near Birganj and Biratnagar
+NP	Nepal		E		near Biratnagar and Dharan
+NP	Nepal		W		near Dhangadhi and Nepalgunj
+NR	Nauru		N		northern
+NR	Nauru		S		southern
+NR	Nauru		E		eastern
+NR	Nauru		W		western
+NU	Niue		N		northern
+NU	Niue		S		southern
+NU	Niue		E		eastern
+NU	Niue		W		western
+OM	Oman		N		near Seeb and 'Ibri
+OM	Oman		S		near Salalah and Taqah
+OM	Oman		E		near Muscat and Seeb
+OM	Oman		W		near Salalah and Taqah
+PA	Panama		N		near Colon and Chilibre
+PA	Panama		S		near Santiago de Veraguas and Pedregal
+PA	Panama		E		near Panama City and San Miguelito
+PA	Panama		W		near David and Changuinola
+PF	French Polynesia		N		northern
+PF	French Polynesia		S		southern
+PF	French Polynesia		E		eastern
+PF	French Polynesia		W		western
+PG	Papua New Guinea		N		near Madang and Kokopo
+PG	Papua New Guinea		S		near Port Moresby and Popondetta
+PG	Papua New Guinea		E		near Arawa
+PG	Papua New Guinea		W		near Mount Hagen and Madang
+PK	Pakistan		N		near Peshawar and Rawalpindi
+PK	Pakistan		S		near Karachi and Hyderabad
+PK	Pakistan		E		near Lahore and Peshawar
+PK	Pakistan		W		near Turbat and Gwadar
+PM	Saint Pierre and Miquelon		N		northern
+PM	Saint Pierre and Miquelon		S		southern
+PM	Saint Pierre and Miquelon		E		eastern
+PM	Saint Pierre and Miquelon		W		western
+PR	Puerto Rico		N		near San Juan and Bayamon
+PR	Puerto Rico		S		near Ponce and Guayama
+PR	Puerto Rico		E		near Carolina and Caguas
+PR	Puerto Rico		W		near Mayagueez and Yauco
+PS	Palestinian Territory		N		near Nablus and Tulkarm
+PS	Palestinian Territory		S		near Gaza and Khan Yunis
+PS	Palestinian Territory		E		near Hebron and Nablus
+PS	Palestinian Territory		W		near Gaza and Khan Yunis
+PW	Palau		N		northern
+PW	Palau		S		southern
+PW	Palau		E		eastern
+PW	Palau		W		western
+PY	Paraguay		N		near Pedro Juan Caballero and Concepcion
+PY	Paraguay		S		near Encarnacion and Villarrica
+PY	Paraguay		E		near Ciudad del Este and Caaguazu
+PY	Paraguay		W		near Filadelfia and Loma Plata
+QA	Qatar		N		near Az Za'ayin and Al Khawr
+QA	Qatar		S		near Doha and Ar Rayyan
+QA	Qatar		E		near Doha and Lusail
+QA	Qatar		W		near Umm Ghuwaylinah
+RE	Reunion		N		near Saint-Denis and Saint-Andre
+RE	Reunion		S		near Saint-Pierre and Le Tampon
+RE	Reunion		E		near Saint-Andre and Saint-Benoit
+RE	Reunion		W		near Saint-Paul and La Possession
+RS	Serbia		N		near Novi Sad and Subotica
+RS	Serbia		S		near Leskovac and Novi Pazar
+RS	Serbia		E		near Leskovac and Zajecar
+RS	Serbia		W		near Novi Sad and Uzice
+RW	Rwanda		N		near Gisenyi and Musanze
+RW	Rwanda		S		near Butare and Cyangugu
+RW	Rwanda		E		near Kigali and Nyagatare
+RW	Rwanda		W		near Gisenyi and Kibuye
+SA	Saudi Arabia		N		near Tabuk and Ha'il
+SA	Saudi Arabia		S		near Jeddah and Makkah
+SA	Saudi Arabia		E		near Riyadh and Dammam
+SA	Saudi Arabia		W		near Jeddah and Makkah
+SB	Solomon Islands		N		northern
+SB	Solomon Islands		S		southern
+SB	Solomon Islands		E		eastern
+SB	Solomon Islands		W		western
+SC	Seychelles		N		northern
+SC	Seychelles		S		southern
+SC	Seychelles		E		eastern
+SC	Seychelles		W		western
+SD	Sudan		N		near Port Sudan and Dongola
+SD	Sudan		S		near Nyala and El Obeid
+SD	Sudan		E		near Port Sudan and Kassala
+SD	Sudan		W		near Nyala and El Daein
+SH	Saint Helena		N		northern
+SH	Saint Helena		S		southern
+SH	Saint Helena		E		eastern
+SH	Saint Helena		W		western
+SI	Slovenia		N		northern
+SI	Slovenia		S		southern
+SI	Slovenia		E		eastern
+SI	Slovenia		W		western
+SL	Sierra Leone		N		near Kabala
+SL	Sierra Leone		S		near Kenema and Njala
+SL	Sierra Leone		E		near Kenema and Koidu
+SL	Sierra Leone		W		near Freetown and Waterloo
+SM	San Marino		N		northern
+SM	San Marino		S		southern
+SM	San Marino		E		eastern
+SM	San Marino		W		western
+SN	Senegal		N		near Saint-Louis and Louga
+SN	Senegal		S		near Ziguinchor and Tambacounda
+SN	Senegal		E		near Tambacounda and Kedougou
+SN	Senegal		W		near Dakar and Pikine
+SO	Somalia		N		near Borama and Hargeysa
+SO	Somalia		S		near Mogadishu and Kismayo
+SO	Somalia		E		near El Dibir and Garoowe
+SO	Somalia		W		near Borama and Hargeysa
+SR	Suriname		N		northern
+SR	Suriname		S		southern
+SR	Suriname		E		eastern
+SR	Suriname		W		western
+SS	South Sudan		N		near Winejok and Malakal
+SS	South Sudan		S		near Juba and Pajok
+SS	South Sudan		E		near Juba and Malakal
+SS	South Sudan		W		near Kafia Kingi
+ST	Sao Tome and Principe		N		northern
+ST	Sao Tome and Principe		S		southern
+ST	Sao Tome and Principe		E		eastern
+ST	Sao Tome and Principe		W		western
+SV	El Salvador		N		near Chalatenango and Metapan
+SV	El Salvador		S		near San Miguel and Usulutan
+SV	El Salvador		E		near San Miguel and La Union
+SV	El Salvador		W		near San Salvador and Santa Ana
+SX	Sint Maarten		N		northern
+SX	Sint Maarten		S		southern
+SX	Sint Maarten		E		eastern
+SX	Sint Maarten		W		western
+SY	Syria		N		near Aleppo and Ar Raqqah
+SY	Syria		S		near Damascus and Duma
+SY	Syria		E		near Al Hasakah and Deir ez-Zor
+SY	Syria		W		near Aleppo and Damascus
+SZ	Eswatini		N		northern
+SZ	Eswatini		S		southern
+SZ	Eswatini		E		eastern
+SZ	Eswatini		W		western
+TC	Turks and Caicos Islands		N		northern
+TC	Turks and Caicos Islands		S		southern
+TC	Turks and Caicos Islands		E		eastern
+TC	Turks and Caicos Islands		W		western
+TD	Chad		N		near Faya-Largeau and Fada
+TD	Chad		S		near Moundou and Sarh
+TD	Chad		E		near Abeche and Am Timan
+TD	Chad		W		near N'Djamena and Kelo
+TG	Togo		N		near Kara and Dapaong
+TG	Togo		S		near Lome and Atakpame
+TG	Togo		E		near Sokode and Kara
+TG	Togo		W		near Dapaong and Sinkasse
+TJ	Tajikistan		N		near Isfara and Istaravshan
+TJ	Tajikistan		S		near Kulob and Bokhtar
+TJ	Tajikistan		E		near Isfara and Khorugh
+TJ	Tajikistan		W		near Dushanbe and Bokhtar
+TL	Timor Leste		N		near Dili and Likisa
+TL	Timor Leste		S		near Suai
+TL	Timor Leste		E		near Lospalos
+TL	Timor Leste		W		near Dili and Maliana
+TM	Turkmenistan		N		near Dasoguz and Boldumsaz
+TM	Turkmenistan		S		near Ashgabat and Mary
+TM	Turkmenistan		E		near Tuerkmenabat and Bayramaly
+TM	Turkmenistan		W		near Tuerkmenbasy and Balkanabat
+TN	Tunisia		N		near Tunis and Sukrah
+TN	Tunisia		S		near Gabes and Houmt Souk
+TN	Tunisia		E		near Sfax and Sousse
+TN	Tunisia		W		near Gafsa and Kasserine
+TO	Tonga		N		northern
+TO	Tonga		S		southern
+TO	Tonga		E		eastern
+TO	Tonga		W		western
+TT	Trinidad and Tobago		N		near Scarborough
+TT	Trinidad and Tobago		S		near Mon Repos and San Fernando
+TT	Trinidad and Tobago		E		near Scarborough
+TT	Trinidad and Tobago		W		near Chaguanas and San Fernando
+TV	Tuvalu		N		northern
+TV	Tuvalu		S		southern
+TV	Tuvalu		E		eastern
+TV	Tuvalu		W		western
+TZ	Tanzania		N		near Mwanza and Arusha
+TZ	Tanzania		S		near Mbeya and Songea
+TZ	Tanzania		E		near Dar es Salaam and Zanzibar
+TZ	Tanzania		W		near Kahama and Geita
+UG	Uganda		N		near Gulu and Lira
+UG	Uganda		S		near Kampala and Bunamwaya
+UG	Uganda		E		near Njeru and Mbale
+UG	Uganda		W		near Mbarara and Ibanda
+UY	Uruguay		N		near Salto and Rivera
+UY	Uruguay		S		near Montevideo and Maldonado
+UY	Uruguay		E		near Melo and San Carlos
+UY	Uruguay		W		near Salto and Paysandu
+UZ	Uzbekistan		N		near Tashkent and Nukus
+UZ	Uzbekistan		S		near Qarshi and Tirmiz
+UZ	Uzbekistan		E		near Tashkent and Andijon
+UZ	Uzbekistan		W		near Nukus and Urganch
+VA	Vatican City		N		northern
+VA	Vatican City		S		southern
+VA	Vatican City		E		eastern
+VA	Vatican City		W		western
+VC	Saint Vincent and the Grenadines		N		northern
+VC	Saint Vincent and the Grenadines		S		southern
+VC	Saint Vincent and the Grenadines		E		eastern
+VC	Saint Vincent and the Grenadines		W		western
+VE	Venezuela		N		near Caracas and Maracaibo
+VE	Venezuela		S		near Puerto Ayacucho and Santa Elena de Uairen
+VE	Venezuela		E		near Ciudad Guayana and Barcelona
+VE	Venezuela		W		near Maracaibo and Barquisimeto
+VG	British Virgin Islands		N		northern
+VG	British Virgin Islands		S		southern
+VG	British Virgin Islands		E		eastern
+VG	British Virgin Islands		W		western
+VI	U.S. Virgin Islands		N		northern
+VI	U.S. Virgin Islands		S		southern
+VI	U.S. Virgin Islands		E		eastern
+VI	U.S. Virgin Islands		W		western
+VU	Vanuatu		N		northern
+VU	Vanuatu		S		southern
+VU	Vanuatu		E		eastern
+VU	Vanuatu		W		western
+WF	Wallis and Futuna		N		northern
+WF	Wallis and Futuna		S		southern
+WF	Wallis and Futuna		E		eastern
+WF	Wallis and Futuna		W		western
+WS	Samoa		N		northern
+WS	Samoa		S		southern
+WS	Samoa		E		eastern
+WS	Samoa		W		western
+XK	Kosovo		N		near Mitrovice and Podujeva
+XK	Kosovo		S		near Prizren and Suva Reka
+XK	Kosovo		E		near Pristina and Ferizaj
+XK	Kosovo		W		near Gjakove and Decan
+YE	Yemen		N		near Sa'dah and Al Hazm
+YE	Yemen		S		near Aden and Taiz
+YE	Yemen		E		near Mukalla and Ghayl Ba Wazir
+YE	Yemen		W		near Sanaa and Taiz
+YT	Mayotte		N		northern
+YT	Mayotte		S		southern
+YT	Mayotte		E		eastern
+YT	Mayotte		W		western
+ZM	Zambia		N		near Kasama and Mansa
+ZM	Zambia		S		near Lusaka and Livingstone
+ZM	Zambia		E		near Chipata and Kasama
+ZM	Zambia		W		near Mongu and Kaoma
+ZW	Zimbabwe		N		near Harare and Chitungwiza
+ZW	Zimbabwe		S		near Beitbridge and Chiredzi
+ZW	Zimbabwe		E		near Harare and Chitungwiza
+ZW	Zimbabwe		W		near Hwange and Victoria Falls

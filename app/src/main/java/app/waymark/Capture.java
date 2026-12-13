@@ -18,7 +18,8 @@ import java.util.function.BooleanSupplier;
 final class Capture extends MediaProjection.Callback {
     interface Listener {
         void status(String title, String body);
-        void submit(Frame scene,boolean add,boolean automaticScan,BooleanSupplier currentView);
+        void submit(Frame scene,boolean add,long deadline,BooleanSupplier currentView);
+        void finishWindow(long deadline);
         void stopped();
     }
 
@@ -26,7 +27,6 @@ final class Capture extends MediaProjection.Callback {
     private final Handler handler;
     private final Listener listener;
     private final int dpi;
-    private final boolean strongOnly;
     private final SceneGate gate = new SceneGate();
     private VirtualDisplay display;
     private ImageReader reader;
@@ -34,13 +34,12 @@ final class Capture extends MediaProjection.Callback {
     private boolean visible = true, busy, closed, automatic;
     private long manualAt, compareAt;
 
-    Capture(MediaProjection projection, Handler handler, Listener listener, int dpi, boolean auto, boolean strongOnly) {
+    Capture(MediaProjection projection, Handler handler, Listener listener, int dpi, boolean auto) {
         this.projection = projection;
         this.handler = handler;
         this.listener = listener;
         this.dpi = dpi;
         automatic = auto;
-        this.strongOnly = strongOnly;
     }
 
     void begin(int w, int h) {
@@ -86,26 +85,28 @@ final class Capture extends MediaProjection.Callback {
 
     void waiting() {
         listener.status(automatic ? "Waiting for the game" : "Manual scans",
-                automatic ? "First scan immediately. Audio updates every 15 seconds when ready." : "Tap Scan and return to the panorama.");
+                automatic ? "Hold each angle briefly. First guess in about 18 seconds, then every 20." : "Tap Scan and return to the panorama.");
     }
 
     void request() {
-        if (busy || closed) return;
+        if (closed) return;
+        gate.cancelWindow();
         compareAt = 0;
         manualAt = now() + 1800;
         listener.status("Scanning in 2 seconds", "Close the notification shade and show the game.");
     }
 
     void compare() {
-        if (busy || closed) return;
+        if (closed) return;
+        gate.cancelWindow();
         manualAt = 0;
         compareAt = now()+1800;
         listener.status("Turn to another angle","Stay in this round. Hold the new view steady for one second.");
     }
 
-    void finished(boolean retry) {
+    void finished(boolean reset) {
         busy = false;
-        if (retry && automatic) gate.retry(now());
+        if (reset) gate.cancelWindow();
     }
 
     private long now() { return SystemClock.elapsedRealtime(); }
@@ -125,14 +126,18 @@ final class Capture extends MediaProjection.Callback {
             boolean manual = manualAt != 0 && time >= manualAt;
             boolean auto = automatic && manualAt == 0 && compareAt == 0;
             boolean add = compareAt != 0 && time >= compareAt && gate.changedAndStill(time);
-            boolean scan = manual && gate.ready(time,true);
-            boolean fresh = auto && (gate.ready(time,false) || (strongOnly && gate.newAngleReady(time)));
+            if (auto) {
+                long ended=gate.advance(time);
+                if (ended!=0) listener.finishWindow(ended);
+            }
+            boolean scan = manual && gate.visible();
+            boolean fresh = auto && gate.automaticReady(time);
             if (!busy && current != null && (add || scan || fresh)) {
                 busy = true;
                 compareAt = 0;
-                BooleanSupplier valid=gate.submitted(time);
+                BooleanSupplier valid=fresh?gate.collected(time):gate.submitted(time);
                 manualAt = 0;
-                listener.submit(new Frame(packed.clone(),current.getWidth(),current.getHeight()),add,auto,valid);
+                listener.submit(new Frame(packed.clone(),current.getWidth(),current.getHeight()),add,fresh?gate.deadline():0,valid);
             } else if (compareAt!=0 && time>compareAt+12000) {
                 compareAt=0;
                 listener.status("No new angle","Tap Scan to start a fresh estimate.");

@@ -65,6 +65,14 @@ final class Directions {
 
     // Each crop must favor the same area for an unqualified sector match.
     Estimate scene(Estimate prior,String country,float[] wide,float[] center) {
+        return rank(prior,country,wide,center,true);
+    }
+
+    Estimate best(Estimate prior,String country,float[] wide,float[] center) {
+        return rank(prior,country,wide,center,false);
+    }
+
+    private Estimate rank(Estimate prior,String country,float[] wide,float[] center,boolean strict) {
         List<Sector> sectors=countries.get(country);
         if(sectors==null || !prior.title.equals(country) || prior.speech.isEmpty()) return prior;
         float a=-Float.MAX_VALUE,b=a,top=a,second=a;
@@ -79,9 +87,10 @@ final class Directions {
                 code=s.code;
             } else if(!code.equals(s.code)) second=Math.max(second,mean);
         }
-        if(!firstCode.equals(secondCode) || top<.24f || top-second<.012f) return prior;
+        boolean weak=!firstCode.equals(secondCode) || top<.24f || top-second<.012f;
+        if(top<=0 || (strict && weak)) return prior;
         String area=area(country,code);
-        String speech="Possibly "+area+".";
+        String speech=(weak?"Rough guess, ":"Possibly ")+area+".";
         String detail="Terrain guess · "+area;
         if(prior.detail.startsWith("Clue")) detail+="  ·  "+prior.detail;
         return new Estimate(prior.title,detail,speech);

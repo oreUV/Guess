@@ -93,9 +93,9 @@ public final class MainActivity extends Activity {
         add(body,options,10);
         toggle("Spoken guesses", "Read results aloud in English", "voice");
         divider();
-        toggle("Strong matches only", "Keep tentative guesses silent", "strong");
+        toggle("Strong matches only", "May skip the 20-second guess", "strict");
         divider();
-        toggle("Automatic scans", "15-second audio interval", "auto");
+        toggle("Automatic scans", "One guess every 20 seconds", "auto");
         divider();
         LinearLayout engine = settingRow();
         LinearLayout labels = column();
@@ -117,7 +117,7 @@ public final class MainActivity extends Activity {
             else startGuide();
         });
         add(body,primary,19);
-        TextView note = text("Scan starts fresh. Use Add view only in the same round.",13,MUTED,false);
+        TextView note = text("Tap Scan to start fresh when a new round begins.",13,MUTED,false);
         note.setGravity(Gravity.CENTER);
         note.setPadding(dp(6),0,dp(6),0);
         add(body,note,12);
@@ -179,7 +179,7 @@ public final class MainActivity extends Activity {
         line.addView(labels,new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
         Switch control = new Switch(this);
         control.setContentDescription(title);
-        control.setChecked(prefs.getBoolean(setting,true));
+        control.setChecked(prefs.getBoolean(setting,!"strict".equals(setting)));
         control.setOnCheckedChangeListener((v,checked) -> prefs.edit().putBoolean(setting,checked).apply());
         line.addView(control);
         line.setOnClickListener(v -> control.toggle());
@@ -205,7 +205,7 @@ public final class MainActivity extends Activity {
         status.setBackground(round(live ? 0xff18483f : PANEL,22));
         heading.setText(live ? GuideService.title : "Screen guide");
         detail.setText(live ? GuideService.detail :
-                "Hold the view steady. If no match comes through, turn toward a sign. Tap the notification to see the last scan.");
+                "Pause briefly at each angle. Waymark combines up to four views and speaks a guess every 20 seconds.");
         primary.setText(live ? "Stop sharing" : "Start sharing");
         primary.setBackground(new RippleDrawable(ColorStateList.valueOf(0x26091c21),
                 round(live ? PEACH : MINT,18),null));
@@ -242,7 +242,7 @@ public final class MainActivity extends Activity {
             return;
         }
         String mode = prefs.getBoolean("auto",true)
-                ? "Waymark scans the first visible view and checks again after 15 seconds. Strong mode can check new angles sooner. Automatic audio is spaced at least 15 seconds apart."
+                ? "Waymark groups up to four angles for a guess every 20 seconds. Tap Scan for a new round. Strong matches only can skip uncertain guesses."
                 : "Use Scan or Add view in the notification to capture a frame.";
         new AlertDialog.Builder(this).setTitle("Share the game screen")
                 .setMessage(mode + " Recognition runs on your phone. The latest crop stays in memory until you stop. No images are uploaded.\n\n"
